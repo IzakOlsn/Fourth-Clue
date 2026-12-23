@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {match,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -30,7 +30,7 @@ test('the puzzle changes at local midnight',()=>{
 });
 test('wrong guesses and letter counts both cost lives',()=>{
  const g=fresh();g.bad.push('0:LOCK');g.hint[1]=1;
- assert.equal(left(g),3);
+ assert.equal(left(g),LIVES-2);
 });
 test('stats and streaks',()=>{
  const w={end:'won'},l={end:'lost'},open={end:''};

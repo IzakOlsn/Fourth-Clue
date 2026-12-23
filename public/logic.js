@@ -1,5 +1,5 @@
 /* Game rules with no page access, so they can be tested with `npm test` */
-export const LIVES=5;
+export const LIVES=3;
 
 export const letters=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 export const norm=s=>s.toUpperCase().replace(/&/g,'AND').replace(/[^A-Z0-9 ]/g,'').trim().replace(/^(THE|AN|A) +/,'').replace(/ /g,'');
