@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,fresh,left,untouched,dayNumber,stats,shareText} from './logic.js';
+import {LIVES,letters,norm,match,fresh,left,untouched,dayNumber,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
@@ -83,7 +83,8 @@ function wrong(k,text){
 function go(d){day=d;asking=false;render();scrollTo(0,0)}
 async function share(b){
  const text=shareText(day,game(),location.origin);
- /* Phones get their share sheet; computers copy to the clipboard */
+ /* iPhone and Android open a new text message; iPads get their share sheet; computers copy to the clipboard */
+ if(isPhone(navigator.userAgent)){const a=document.createElement('a');a.href=textLink(text);a.click();return}
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
   try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
  }

@@ -35,3 +35,7 @@ export function shareText(day,g,url){
   g.ok.map((ok,k)=>ok?(g.hint[k]?'🟨':'🟦'):'⬜').join('')+(g.end==='won'?' ✅':' ❌')+'\n'+
   (g.end==='won'?`${n} of ${LIVES} lives left`:'Didn’t get it')+'\n'+url;
 }
+
+export const isPhone=userAgent=>/iPhone|iPod|Android/.test(userAgent);
+/* "?&" looks odd but is deliberate: iPhones read the message after "&", Android after "?" */
+export const textLink=message=>'sms:?&body='+encodeURIComponent(message);

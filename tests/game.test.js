@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {match,letters,fresh,left,dayNumber,stats,shareText} from '../public/logic.js';
+import {match,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -44,4 +44,16 @@ test('shared results give nothing away',()=>{
  const t=shareText(1,g,'https://example.test');
  assert.match(t,/🟦🟨⬜🟦 ✅/);
  for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!t.includes(s));
+});
+test('sharing opens a text message on phones only',()=>{
+ assert.ok(isPhone('Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Version/26.1 Mobile/15E148 Safari/604.1'));
+ assert.ok(isPhone('Mozilla/5.0 (Linux; Android 16; Pixel 9) Chrome/143.0 Mobile Safari/537.36'));
+ assert.ok(!isPhone('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0 Safari/537.36'));
+ assert.ok(!isPhone('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/26.1 Safari/605.1.15'));
+ const g=fresh();g.ok=[1,1,0,1];g.end='won';
+ const message=shareText(1,g,'https://example.test/?a=1&b=2');
+ const link=textLink(message);
+ assert.ok(link.startsWith('sms:?&body='));
+ assert.ok(!/[\n &]/.test(link.slice('sms:?&body='.length)));
+ assert.equal(decodeURIComponent(link.split('body=')[1]),message);
 });
