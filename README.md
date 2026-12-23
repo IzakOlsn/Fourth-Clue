@@ -1,4 +1,4 @@
-# Four to one
+# Sneaky Link
 
 A daily word puzzle. Four clues each lead to a word, and those four words all describe one final word.
 

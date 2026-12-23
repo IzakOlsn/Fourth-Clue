@@ -31,7 +31,7 @@ export function stats(games,today){
 /* Spoiler-free: blue = solved, yellow = solved with the letter count, white = not solved */
 export function shareText(day,g,url){
  const n=left(g);
- return `Four to one No. ${day}\n`+
+ return `Sneaky Link No. ${day}\n`+
   g.ok.map((ok,k)=>ok?(g.hint[k]?'🟨':'🟦'):'⬜').join('')+(g.end==='won'?' ✅':' ❌')+'\n'+
   (g.end==='won'?`${n} of ${LIVES} lives left`:'Didn’t get it')+'\n'+url;
 }

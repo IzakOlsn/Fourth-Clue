@@ -1,6 +1,6 @@
 {
-  "name": "Four to one",
-  "short_name": "Four to one",
+  "name": "Sneaky Link",
+  "short_name": "Sneaky Link",
   "description": "Four clues, four words, one answer they all describe. A new word puzzle every day.",
   "start_url": "/",
   "display": "standalone",

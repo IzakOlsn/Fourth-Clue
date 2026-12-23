@@ -1,6 +1,7 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
 import {LIVES,letters,norm,match,fresh,left,untouched,dayNumber,stats,shareText} from './logic.js';
 
+/* Keeps the game's first name: changing it would erase every player's progress and streaks */
 const KEY='four-to-one-daily';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -10,8 +11,7 @@ const today=()=>dayNumber(new Date(),LAUNCH);
 const valid=d=>d&&d.v===2&&d.games;
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const saved=read();
-let S=saved||{v:2,games:{}},day=today(),asking=false;
+let S=read()||{v:2,games:{}},day=today(),asking=false;
 
 const puzzle=()=>PUZZLES[(day-1)%PUZZLES.length];
 const game=()=>S.games[day]??=fresh();
@@ -128,7 +128,7 @@ for(const d of [$('help'),$('stats')])d.addEventListener('click',e=>{
 let seen=today();
 function tick(){
  if($('timer'))$('timer').textContent=countdown();
- const t=today();if(t===seen)return;seen=t;
+ const t=today();if(t===seen)return;seen=t;showDate();
  if(t!==day){if(untouched(game()))go(t);else if(game().end)render()}
 }
 setInterval(tick,1000);
@@ -136,5 +136,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 /* A second tab follows the first one, so it can't be used for another go */
 addEventListener('storage',e=>{if(e.key===KEY){const d=read();if(d){S=d;render()}}});
 
+/* The opening page: title, date and Play */
+const showDate=()=>$('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+$('play').onclick=()=>{$('start').hidden=true;$('game').hidden=false;scrollTo(0,0);$('title').focus()};
+showDate();
 render();
-if(!saved)$('help').showModal();

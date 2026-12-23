@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Four to one: a daily word puzzle</title>
+<title>Sneaky Link: a daily word puzzle</title>
 <meta name="description" content="Four clues, four words, one answer they all describe. A new word puzzle every day.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-title" content="Four to one">
+<meta name="apple-mobile-web-app-title" content="Sneaky Link">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fourth-clue.vercel.app/">
 <link rel="canonical" href="https://fourth-clue.vercel.app/">
-<meta property="og:title" content="Four to one">
+<meta property="og:title" content="Sneaky Link">
 <meta property="og:description" content="Four clues, four words, one answer they all describe. A new word puzzle every day.">
 <meta property="og:image" content="https://fourth-clue.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Four to one, a daily word puzzle">
+<meta property="og:image:alt" content="Sneaky Link, a daily word puzzle">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -28,16 +28,25 @@
 <script type="module" src="/app.js"></script>
 </head>
 <body>
+<main id="start">
+  <h1>Sneaky Link</h1>
+  <p id="date"></p>
+  <button id="play" type="button">Play</button>
+  <noscript><p>Sneaky Link needs JavaScript to run. Turn it on in your browser settings to play.</p></noscript>
+</main>
+
+<div id="game" hidden>
 <header>
   <div id="num"></div>
-  <h1>Four to one</h1>
+  <h1 id="title" tabindex="-1">Sneaky Link</h1>
   <div class="tools">
     <button id="openStats" type="button" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20V9"/></svg></button>
     <button id="openHelp" type="button" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.6v.1"/></svg></button>
   </div>
 </header>
 <div id="lives"></div>
-<main id="board"><noscript><p>Four to one needs JavaScript to run. Turn it on in your browser settings to play.</p></noscript></main>
+<main id="board"></main>
+</div>
 
 <dialog id="help" aria-labelledby="helpTitle">
   <h2 id="helpTitle">How to play</h2>
@@ -48,7 +57,7 @@
   </ol>
   <p>You have five lives. A wrong guess costs one, and so does showing a clue’s word and letter count.</p>
   <p>A new puzzle arrives every day at midnight.</p>
-  <form method="dialog"><button>Play</button></form>
+  <form method="dialog"><button>Got it</button></form>
 </dialog>
 <dialog id="stats" aria-labelledby="statsTitle">
   <h2 id="statsTitle">Your stats</h2>
