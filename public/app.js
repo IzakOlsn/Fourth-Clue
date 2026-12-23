@@ -61,7 +61,7 @@ function render(focus,flip){
  const p=puzzle(),g=game();
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
  /* The date of the puzzle on screen, which stays put if a game runs past midnight */
- $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
  $('lives').innerHTML=Array.from({length:LIVES},(_,n)=>`<i class="${n<left(g)?'':'off'}"></i>`).join('')+`<span>${lives(left(g))} left</span>`;
  if(focus)$(focus)?.focus();
  save();
@@ -79,6 +79,12 @@ function wrong(k,text){
  if(!left(g)){finish('lost','Out of lives. The word was '+puzzle().word);return}
  g.msg[k]=text;render('in'+k);$('in'+k).select();
  $('in'+k).closest('form').classList.add('shake');say(text);
+}
+function useHint(k){
+ const g=game(),a=puzzle().clues[k][1];
+ if(g.end||g.ok[k]||g.hint[k]||left(g)<2)return;
+ g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);
+ render('in'+k);say(shape(a)+`. ${lives(left(g))} left.`);
 }
 function go(d){day=d;asking=false;render();scrollTo(0,0)}
 async function share(b){
@@ -111,7 +117,11 @@ $('board').addEventListener('submit',e=>{
 });
 $('board').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=game();
- if(b.dataset.hint){const k=+b.dataset.hint,a=puzzle().clues[k][1];g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);render('in'+k);say(shape(a)+`. ${lives(left(g))} left.`)}
+ if(b.dataset.hint){
+  /* The first hint of each game asks first, until the player says yes */
+  if(g.hint.some(Boolean))useHint(+b.dataset.hint);
+  else{hintFor=+b.dataset.hint;$('confirmHint').showModal()}
+ }
  switch(b.dataset.do){
   case 'ask':asking=true;render();document.querySelector('[data-do=stay]').focus();break;
   case 'stay':asking=false;render('in4');break;
@@ -120,10 +130,12 @@ $('board').addEventListener('click',e=>{
   case 'share':share(b);
  }
 });
+let hintFor=0;
+$('hintYes').onclick=()=>{$('confirmHint').close();useHint(hintFor)};
 $('openHelp').onclick=()=>$('help').showModal();
 $('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML();$('stats').showModal()};
 /* Tapping outside a dialog closes it */
-for(const d of [$('help'),$('stats')])d.addEventListener('click',e=>{
+for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click',e=>{
  if(e.target!==d)return;const r=d.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
 });
