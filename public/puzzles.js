@@ -1,7 +1,7 @@
 /* Each clue is [clue text, answer, ...other accepted answers].
    One puzzle runs per day, in this order, starting on LAUNCH. After the last one the list starts over,
    so keep adding puzzles to the END. Reordering or removing one changes the puzzle on days already played. */
-export const LAUNCH=[2026,12,23]; /* the day puzzle 1 runs: year, month, day */
+export const LAUNCH=[2026,12,22]; /* the day puzzle 1 runs: year, month, day */
 
 export const PUZZLES=[
  {word:'Piano',why:'A piano has keys and pedals, and comes as a grand or an upright.',clues:[
