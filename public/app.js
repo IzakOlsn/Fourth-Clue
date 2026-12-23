@@ -1,5 +1,6 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
 import {LIVES,letters,norm,match,fresh,left,untouched,dayNumber,stats,shareText} from './logic.js';
+import {confetti} from './confetti.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
 const KEY='four-to-one-daily';
@@ -69,6 +70,7 @@ function finish(result,text){
  const g=game();g.end=result;asking=false;
  document.activeElement?.blur(); /* puts the phone keyboard away so the result is visible */
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
+ if(result==='won')setTimeout(confetti,450); /* once the tiles have turned over */
 }
 function wrong(k,text){
  const g=game(),id=k+':'+norm(g.draft[k]);
