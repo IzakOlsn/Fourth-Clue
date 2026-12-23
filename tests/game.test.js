@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PUZZLES,LAUNCH} from '../public/puzzles.js';
+import {match,letters,fresh,left,dayNumber,stats,shareText} from '../public/logic.js';
+
+test('every puzzle is complete',()=>{
+ for(const p of PUZZLES){
+  assert.ok(p.word&&p.why,p.word);
+  assert.equal(p.clues.length,4,p.word);
+  for(const [clue,answer] of p.clues){
+   assert.ok(clue&&answer,p.word);
+   /* Tiles count characters, so answers can only use letters, digits and spaces */
+   assert.equal(letters(answer),answer.toUpperCase().replace(/ /g,''),answer);
+   assert.ok(!match(p.word,[answer]),`${p.word} is also one of its clues`);
+  }
+ }
+ assert.equal(new Set(PUZZLES.map(p=>p.word)).size,PUZZLES.length);
+});
+test('guesses forgive case, articles, spaces and plurals',()=>{
+ for(const g of ['keys','KEY',' the keys '])assert.ok(match(g,['Keys']),g);
+ assert.ok(match('nightlight',['Night light']));
+ for(const g of ['','  ','lock'])assert.ok(!match(g,['Keys']),g);
+});
+test('the puzzle changes at local midnight',()=>{
+ const [y,m,d]=LAUNCH;
+ assert.equal(dayNumber(new Date(y,m-1,d-3),LAUNCH),1);
+ assert.equal(dayNumber(new Date(y,m-1,d,23,59,59),LAUNCH),1);
+ assert.equal(dayNumber(new Date(y,m-1,d+1),LAUNCH),2);
+ assert.equal(dayNumber(new Date(y+1,m-1,d),LAUNCH),366);
+});
+test('wrong guesses and letter counts both cost lives',()=>{
+ const g=fresh();g.bad.push('0:LOCK');g.hint[1]=1;
+ assert.equal(left(g),3);
+});
+test('stats and streaks',()=>{
+ const w={end:'won'},l={end:'lost'},open={end:''};
+ assert.deepEqual(stats({},1),{played:0,rate:0,streak:0,best:0});
+ assert.deepEqual(stats({1:w,2:w,3:l,4:w,5:open},5),{played:4,rate:75,streak:1,best:2});
+ assert.equal(stats({1:w,2:w},4).streak,0); /* missed day 3 */
+ assert.equal(stats({1:w,2:l},2).streak,0);
+});
+test('shared results give nothing away',()=>{
+ const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';
+ const t=shareText(1,g,'https://example.test');
+ assert.match(t,/🟦🟨⬜🟦 ✅/);
+ for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!t.includes(s));
+});

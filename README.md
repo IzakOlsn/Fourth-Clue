@@ -1,0 +1,11 @@
+# Four to one
+
+A daily word puzzle. Four clues each lead to a word, and those four words all describe one final word.
+
+It is a static site with no build step or dependencies. Everything served is in `public/`.
+
+- **Add puzzles:** append to the list in `public/puzzles.js`. One runs per day; after the last, the list starts over.
+- **Run it locally:** `npm run dev`, then open http://localhost:4173
+- **Test:** `npm test`
+
+Progress and stats are kept in each player's browser.
