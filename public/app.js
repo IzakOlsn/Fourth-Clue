@@ -59,7 +59,8 @@ function finalHTML(p,g,flip){
 function render(focus,flip){
  const p=puzzle(),g=game();
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
- $('num').textContent='No. '+day;
+ /* The date of the puzzle on screen, which stays put if a game runs past midnight */
+ $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric'});
  $('lives').innerHTML=Array.from({length:LIVES},(_,n)=>`<i class="${n<left(g)?'':'off'}"></i>`).join('')+`<span>${lives(left(g))} left</span>`;
  if(focus)$(focus)?.focus();
  save();
