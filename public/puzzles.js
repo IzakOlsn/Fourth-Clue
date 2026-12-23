@@ -63,5 +63,155 @@ export const PUZZLES=[
   ['Another name for your backbone','Spine'],
   ['A band playing somebody else’s song','Cover','Cover song'],
   ['To call for someone over the hospital loudspeaker','Page'],
-  ['The local branch of a fraternity or club','Chapter']]}
+  ['The local branch of a fraternity or club','Chapter']]},
+ {word:'Shoe',why:'A shoe has a tongue, a sole and a heel, and ties with a lace.',clues:[
+  ['The doctor asks you to stick it out and say “ahh”','Tongue'],
+  ['The only one, like a lone survivor','Sole'],
+  ['The command that keeps a dog walking right beside you','Heel'],
+  ['The delicate fabric on a wedding veil','Lace']]},
+ {word:'Computer',why:'A computer has a mouse, a screen and a chip, and can catch a virus.',clues:[
+  ['Tom the cat never quite catches one','Mouse'],
+  ['It lets the breeze in and keeps the bugs out','Screen','Window screen'],
+  ['A cold is caused by one','Virus'],
+  ['It gets dunked in salsa','Chip','Tortilla chip']]},
+ {word:'Bed',why:'A bed has a frame, springs and sheets, and comes in king size.',clues:[
+  ['What Elvis was called','King','The King of Rock and Roll'],
+  ['It goes around a picture on the wall','Frame','Picture frame'],
+  ['The season right after winter','Spring','Springtime'],
+  ['A single piece of paper','Sheet']]},
+ {word:'Baby',why:'A baby shower, a crib, a rattle and baby formula.',clues:[
+  ['The faster alternative to a bath','Shower'],
+  ['Slang for your home, as seen on MTV','Crib'],
+  ['A desert snake’s warning sound','Rattle'],
+  ['It does the math in a spreadsheet cell','Formula']]},
+ {word:'River',why:'A river has a mouth, a bank, a current and sometimes a delta.',clues:[
+  ['Your teeth are inside it','Mouth'],
+  ['Where you deposit a paycheck','Bank','The bank'],
+  ['Happening right now, as in “blank events”','Current'],
+  ['The airline based in Atlanta','Delta','Delta Airlines','Delta Air Lines']]},
+ {word:'Golf',why:'Golf has clubs, irons, holes and greens.',clues:[
+  ['The sandwich with an extra slice of bread in the middle','Club','Club sandwich'],
+  ['It gets the wrinkles out of a shirt','Iron'],
+  ['The middle of a donut','Hole','Donut hole'],
+  ['Mix blue and yellow paint and you get this','Green']]},
+ {word:'Sandwich',why:'Ham and turkey sandwiches, plus a sub and a hero.',clues:[
+  ['An actor who overdoes every scene','Ham'],
+  ['Who teaches class when the teacher is out sick','Sub','Substitute','Substitute teacher'],
+  ['Someone with a cape who saves the day','Hero','Superhero'],
+  ['The country where you’d find Istanbul','Turkey','Turkiye']]},
+ {word:'Phone',also:['Telephone'],why:'A cell phone, a phone case, a phone booth and a phone charger.',clues:[
+  ['A prisoner’s room','Cell','Jail cell','Prison cell'],
+  ['A detective tries to crack it','Case'],
+  ['The cushy seat at a diner','Booth'],
+  ['A Los Angeles football player who isn’t a Ram','Charger']]},
+ {word:'Bowling',why:'Bowling has pins, lanes, spares and gutters.',clues:[
+  ['The secret code for your debit card','PIN','PIN number','PIN code'],
+  ['A highway has several, side by side','Lane'],
+  ['The extra tire in the back of the car','Spare','Spare tire'],
+  ['It carries rainwater off the roof','Gutter']]},
+ {word:'Star',why:'A movie star, a rock star, a gold star and a starfish.',clues:[
+  ['You buy popcorn to watch one','Movie','Film'],
+  ['It beats scissors','Rock'],
+  ['The medal for first place','Gold','Gold medal'],
+  ['Nemo, for example','Fish','Clownfish','Clown fish']]},
+ {word:'Wedding',why:'A wedding has a cake, a band, a toast and a bride’s long train.',clues:[
+  ['Something very easy is a piece of this','Cake'],
+  ['A drummer, a guitarist and a singer, together','Band'],
+  ['What bread becomes when it pops up','Toast'],
+  ['Thomas is a famous one with a face on the front','Train','Tank engine']]},
+ {word:'Fire',why:'A fire drill, a fire ant, a fire escape and a campfire.',clues:[
+  ['The dentist’s noisiest tool','Drill'],
+  ['The tiniest uninvited guest at a picnic','Ant'],
+  ['The key in the top left corner of a keyboard','Escape','Esc','Escape key'],
+  ['Where kids sleep in cabins for the summer','Camp','Summer camp']]},
+ {word:'Football',why:'Football has tackles, snaps, safeties and four quarters.',clues:[
+  ['The stuff inside a fisherman’s box','Tackle'],
+  ['The sound two fingers make','Snap'],
+  ['It comes first, according to the saying','Safety'],
+  ['Twenty-five cents','Quarter']]},
+ {word:'Rain',why:'A rainbow, a raincoat, a rain check and a rainforest.',clues:[
+  ['An archer’s other half, besides the arrow','Bow'],
+  ['One layer of paint','Coat'],
+  ['The waiter brings it at the end of the meal','Check','Bill','The bill'],
+  ['Smokey Bear wants to protect it from fire','Forest','Woods']]},
+ {word:'Chicken',why:'Chicken wings, nuggets, fingers and drumsticks.',clues:[
+  ['You can see one from an airplane’s window seat','Wing'],
+  ['A lump of gold from a prospector’s pan','Nugget','Gold nugget'],
+  ['It wears the ring','Finger','Ring finger'],
+  ['A rock drummer twirls one between songs','Drumstick','Drum stick']]},
+ {word:'Door',why:'A doorbell, a doormat, a knock at the door and a door hinge.',clues:[
+  ['There’s a famously cracked one in Philadelphia','Bell','Liberty Bell'],
+  ['You unroll it for yoga','Mat','Yoga mat'],
+  ['It’s said twice to start a “who’s there?” joke','Knock','Knock knock'],
+  ['The dating app that says it’s “designed to be deleted”','Hinge']]},
+ {word:'Camera',why:'A camera has a flash, a lens, a shutter and a zoom.',clues:[
+  ['The fastest superhero in the Justice League','Flash','The Flash'],
+  ['One half of a pair of glasses','Lens'],
+  ['It hangs on either side of a house’s window','Shutter'],
+  ['The app everyone learned to use for meetings in 2020','Zoom']]},
+ {word:'Dog',why:'A hot dog, a dog tag, a dog collar and the dog pound.',clues:[
+  ['The opposite of cold','Hot'],
+  ['The playground game where somebody is “it”','Tag'],
+  ['The part of a shirt that folds down over a tie','Collar'],
+  ['Sixteen ounces','Pound','One pound']]},
+ {word:'Shark',why:'A tiger shark, a loan shark, a shark’s fin and Shark Tank.',clues:[
+  ['Tony, the one on the Frosted Flakes box','Tiger'],
+  ['Students take one out to pay for college','Loan','Student loan'],
+  ['The last word on screen in a French movie','Fin'],
+  ['An army vehicle with a cannon on top','Tank']]},
+ {word:'Egg',why:'Eggs have a shell and a white. You crack them, and you can poach them.',clues:[
+  ['Hold it to your ear to hear the ocean','Shell','Seashell','Sea shell','Conch shell'],
+  ['The traditional color of a wedding dress','White'],
+  ['Step on one in the sidewalk and you’ll break your mother’s back','Crack'],
+  ['To hunt illegally','Poach']]},
+ {word:'Paper',why:'A paper clip, a paper plane, a newspaper and a paper cut.',clues:[
+  ['A short piece of a longer video','Clip'],
+  ['A pilot flies it','Plane','Airplane','Jet'],
+  ['No blank is good blank','News'],
+  ['The director yells it to stop filming','Cut']]},
+ {word:'Bee',why:'A queen bee, a spelling bee, a bee sting and a honeycomb.',clues:[
+  ['The most powerful piece on a chessboard','Queen'],
+  ['A typo is a mistake in this','Spelling'],
+  ['He was the lead singer of The Police','Sting'],
+  ['A barber keeps one next to the scissors','Comb']]},
+ {word:'Car',why:'A car has a hood, a horn, bumpers and seat belts.',clues:[
+  ['Little Red Riding blank','Hood'],
+  ['A unicorn has exactly one','Horn'],
+  ['It keeps a kid’s bowling ball out of the gutter','Bumper'],
+  ['It holds your pants up','Belt']]},
+ {word:'Money',also:['Cash'],why:'Bread, dough, cheddar and bacon are all slang for money.',clues:[
+  ['A baker slices it into loaves','Bread'],
+  ['A pizza maker tosses it in the air','Dough','Pizza dough'],
+  ['The sharp orange cheese','Cheddar','Cheddar cheese'],
+  ['The B in a BLT','Bacon']]},
+ {word:'Candle',why:'A candle is made of wax, and has a flame, a scent and a candlestick.',clues:[
+  ['A surfer rubs it on the board','Wax'],
+  ['An ex from long ago is an old one','Flame'],
+  ['A bloodhound follows it','Scent','Smell'],
+  ['A dog brings it back from under a tree','Stick']]},
+ {word:'Ice',why:'An ice cube, ice cream, dry ice and an ice skate.',clues:[
+  ['The shape of a pair of dice','Cube'],
+  ['It lightens a cup of coffee','Cream','Creamer','Milk'],
+  ['What a towel gets you','Dry'],
+  ['What Tony Hawk does for a living','Skate','Skateboard','Skateboarding']]},
+ {word:'Ship',also:['Boat'],why:'A ship has a captain, a crew, an anchor and a bridge.',clues:[
+  ['The Golden Gate is a famous one','Bridge'],
+  ['The person who reads the evening news','Anchor','News anchor','Anchorman'],
+  ['The team leader at the coin toss','Captain','Team captain'],
+  ['Socks that stop at mid-calf','Crew','Crew socks']]},
+ {word:'Pool',why:'A pool noodle and a swimming pool, or a pool table and a pool cue.',clues:[
+  ['An actor’s signal to walk on stage','Cue'],
+  ['You set it before dinner','Table','The table'],
+  ['A single piece of ramen','Noodle'],
+  ['Michael Phelps’s sport','Swimming','Swim']]},
+ {word:'Bear',why:'A teddy bear, a polar bear, a brown bear and a bear hug.',clues:[
+  ['President Roosevelt, the first one, to his fans','Teddy','Teddy Roosevelt'],
+  ['The Tom Hanks Christmas train movie: “The blank Express”','Polar','Polar Express'],
+  ['The color of a UPS truck','Brown'],
+  ['A squeeze with both arms','Hug']]},
+ {word:'School',why:'A school bus, a high school, a class period and a school ruler.',clues:[
+  ['The wheels on it go round and round','Bus'],
+  ['The opposite of low','High'],
+  ['It ends a sentence','Period','Full stop'],
+  ['A king or a queen','Ruler','Monarch']]}
 ];
