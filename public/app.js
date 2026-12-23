@@ -37,9 +37,9 @@ function clueHTML(c,k,g,flip){
  const open=!g.ok[k]&&!g.end,answer=c[1];
  const box=field(k,'Answer to clue '+(k+1),'Your word',g,g.hint[k]?answer.length:30);
  return `<section class="clue ${g.ok[k]?'ok':''} ${flip===k?'flip':''}" aria-label="Clue ${k+1}"><h2>${esc(c[0])}</h2>`+
- (open?`<form data-k="${k}">${g.hint[k]?`<div class="type"><div id="t${k}">${tiles(answer,g.draft[k])}</div>${box}</div>`:box}<button>Check</button></form>
+ (open?`<form data-k="${k}">${g.hint[k]?`<div class="type"><div id="t${k}">${tiles(answer,g.draft[k])}</div>${box}</div>`:box}<button>Check</button>${g.hint[k]?'':`<button class="hint" type="button" data-hint="${k}" aria-label="Hint for clue ${k+1}, costs a life"${left(g)<2?' disabled':''}>Hint</button>`}</form>
   ${g.msg[k]?`<p class="msg">${esc(g.msg[k])}</p>`:''}
-  ${g.hint[k]?`<p class="shape">${shape(answer)}</p>`:`<button class="buy" type="button" data-buy="${k}"${left(g)<2?' disabled':''}>Show word and letter count (lose a life)</button>`}`
+  ${g.hint[k]?`<p class="shape">${shape(answer)}</p>`:''}`
  :tiles(answer,answer).replace('aria-hidden="true"',`role="img" aria-label="${esc(answer)}"`))+'</section>';
 }
 function statsHTML(){
@@ -110,7 +110,7 @@ $('board').addEventListener('submit',e=>{
 });
 $('board').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=game();
- if(b.dataset.buy){const k=+b.dataset.buy,a=puzzle().clues[k][1];g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);render('in'+k);say(shape(a)+`. ${lives(left(g))} left.`)}
+ if(b.dataset.hint){const k=+b.dataset.hint,a=puzzle().clues[k][1];g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);render('in'+k);say(shape(a)+`. ${lives(left(g))} left.`)}
  switch(b.dataset.do){
   case 'ask':asking=true;render();document.querySelector('[data-do=stay]').focus();break;
   case 'stay':asking=false;render('in4');break;
