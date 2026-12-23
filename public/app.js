@@ -118,9 +118,8 @@ $('board').addEventListener('submit',e=>{
 $('board').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=game();
  if(b.dataset.hint){
-  /* The first hint of each game asks first, until the player says yes */
-  if(g.hint.some(Boolean))useHint(+b.dataset.hint);
-  else{hintFor=+b.dataset.hint;$('confirmHint').showModal()}
+  /* Every hint asks first; only Yes costs a life */
+  hintFor=+b.dataset.hint;$('confirmHint').showModal();
  }
  switch(b.dataset.do){
   case 'ask':asking=true;render();document.querySelector('[data-do=stay]').focus();break;
