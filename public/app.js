@@ -62,8 +62,8 @@ function finalHTML(p,g,flip){
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
   <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
-/* Lives are links in a chain. lost: the link that is breaking off */
-const chain=(n,lost)=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===lost?'off lost':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
+/* Lives are links in a chain */
+const chain=n=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
 /* focus: the element to focus. flip: the clue whose tiles turn over (4 = winning word) */
 function render(focus,flip){
  const p=puzzle(),g=game();
@@ -96,26 +96,18 @@ function reveal(text){
  })();
 }
 function stopReveal(){clearTimeout(revealing);revealing=0;hidden=[]}
-/* The lives bar sticks to the top of the page. A phone keyboard can push that top edge out of sight,
-   so the bar also follows the part of the page that is actually visible (but not when zoomed in) */
-function keepLivesInView(){
- const v=window.visualViewport,bar=$('lives');
- bar.style.transform='';
- const hiddenBy=v&&v.scale<1.01?v.offsetTop-bar.getBoundingClientRect().top:0;
- if(hiddenBy>0)bar.style.transform=`translateY(${hiddenBy}px)`;
- if($('lost'))$('lost').style.top=bar.getBoundingClientRect().top+'px';
-}
-for(const t of [window,window.visualViewport])for(const e of ['scroll','resize'])t?.addEventListener(e,keepLivesInView);
 /* Losing a life: the last link in the chain turns red, snaps off and falls off the bottom of the screen.
-   It plays on a copy laid exactly over the lives bar */
+   The link is its own element, starting exactly where the lost link was. The lives bar itself never moves:
+   if a phone keyboard has pushed the bar out of sight, the link just falls into view from above */
+let settle=0;
 function loseLife(){
- const n=left(game()),bar=document.createElement('div');
+ const from=$('lives').children[left(game())].getBoundingClientRect(),link=document.createElement('div');
  $('lost')?.remove();
- bar.id='lost';bar.className='lives';bar.setAttribute('aria-hidden','true');bar.innerHTML=chain(n,n);
- document.body.append(bar);keepLivesInView();
- const v=window.visualViewport,bottom=Math.max(innerHeight,v?v.offsetTop+v.height:0);
- bar.style.setProperty('--fall',bottom-bar.getBoundingClientRect().top+40+'px');
- setTimeout(()=>bar.remove(),1800);
+ link.id='lost';link.setAttribute('aria-hidden','true');
+ for(const side of ['left','top','width','height'])link.style[side]=from[side]+'px';
+ link.style.setProperty('--fall',Math.max(innerHeight,document.documentElement.clientHeight)-from.top+40+'px');
+ document.body.append(link);setTimeout(()=>link.remove(),1800);
+ $('lives').classList.add('hurt');clearTimeout(settle);settle=setTimeout(()=>$('lives').classList.remove('hurt'),900);
 }
 function wrong(k,text){
  const g=game(),id=k+':'+norm(g.draft[k]),repeat=g.bad.includes(id);

@@ -126,10 +126,9 @@ dialog form button{flex:1;min-height:48px}
 
 /* Losing a life: the last link turns red as it strains, snaps off and falls out of the bottom of the screen.
    Falling speeds up like a real drop while the spin stays steady, so they are separate animations */
-#lost{position:fixed;left:0;right:0;z-index:3;pointer-events:none}
-#lost i:not(.off){animation:recoil .5s .35s ease-out}
-#lost i.lost::before{content:"";position:absolute;inset:-2px;border:3px solid var(--miss);border-radius:8px;opacity:0;animation:strain .35s linear,drop 1.2s .35s,spin 1.2s .35s linear}
-#lost span{animation:count .4s .35s ease-out}
+#lost{position:fixed;z-index:3;pointer-events:none;border:3px solid var(--miss);border-radius:8px;opacity:0;animation:strain .35s linear,drop 1.2s .35s,spin 1.2s .35s linear}
+.hurt i:not(.off){animation:recoil .5s .35s ease-out}
+.hurt span{animation:count .4s .35s ease-out}
 @keyframes strain{
  0%{opacity:1;border-color:var(--ink)}
  35%{opacity:1;border-color:var(--miss);transform:translateX(2px) rotate(-5deg)}
