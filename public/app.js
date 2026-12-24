@@ -158,7 +158,7 @@ for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click
 let seen=today();
 function tick(){
  if($('timer'))$('timer').textContent=countdown();
- const t=today();if(t===seen)return;seen=t;showDate();
+ const t=today();if(t===seen)return;seen=t;
  if(t!==day){if(untouched(game()))go(t);else if(game().end)render()}
 }
 setInterval(tick,1000);
@@ -166,11 +166,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 /* A second tab follows the first one, so it can't be used for another go */
 addEventListener('storage',e=>{if(e.key===KEY){const d=read();if(d){S=d;render()}}});
 
-/* The opening page: title, date and Play */
-const showDate=()=>$('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-$('play').onclick=()=>{$('start').hidden=true;$('game').hidden=false;scrollTo(0,0);$('title').focus();
- /* The tutorial opens by itself once, before a player's first game */
- if(!S.seen){S.seen=1;save();$('help').showModal()}
-};
-showDate();
 render();
+/* The tutorial opens by itself once, before a player's first game */
+if(!S.seen){S.seen=1;save();$('help').showModal()}

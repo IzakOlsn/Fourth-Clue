@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play today’s puzzle | Sneaky Linkee</title>
+<meta name="description" content="Play today’s Sneaky Linkee. Solve four clues, then find the one word they all describe.">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Sneaky Linkee">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sneakylinkee.com/game">
+<link rel="canonical" href="https://sneakylinkee.com/game">
+<meta property="og:title" content="Sneaky Linkee">
+<meta property="og:description" content="Four clues, four words, one answer they all describe. A new word puzzle every day.">
+<meta property="og:image" content="https://sneakylinkee.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sneaky Linkee, a daily word puzzle">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<noscript><p>Sneaky Linkee needs JavaScript to run. Turn it on in your browser settings to play.</p></noscript>
+<header>
+  <div id="puzzleDate"></div>
+  <h1 id="title"><img src="/logo.svg" alt="" width="22" height="22">Sneaky Linkee</h1>
+  <div class="tools">
+    <button id="openStats" type="button" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20V9"/></svg></button>
+    <button id="openHelp" type="button" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 16.6v.1"/></svg></button>
+  </div>
+</header>
+<div id="lives"></div>
+<main id="board"></main>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog" class="x"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></form>
+  <h2 id="helpTitle">How to play</h2>
+  <p class="lead">Four clues. One final word.</p>
+  <ul>
+    <li>Each clue leads to a word. All four words describe one final word.</li>
+    <li>Guess the final word at any time to win.</li>
+    <li>3 lives. A wrong guess costs one.</li>
+    <li>Tap <b>Hint</b> to see how many words and letters an answer has. <b>Using a hint makes you lose a life.</b></li>
+  </ul>
+  <h3>Example</h3>
+  <div class="eg">
+    <div><p>Where walls meet</p><div class="tiles" role="img" aria-label="Corner"><span><i>C</i><i>O</i><i>R</i><i>N</i><i>E</i><i>R</i></span></div></div>
+    <div><p>Party bowl drink</p><div class="tiles" role="img" aria-label="Punch"><span><i>P</i><i>U</i><i>N</i><i>C</i><i>H</i></span></div></div>
+    <div><p>It warms a hand</p><div class="tiles" role="img" aria-label="Glove"><span><i>G</i><i>L</i><i>O</i><i>V</i><i>E</i></span></div></div>
+    <div><p>Like a circle</p><div class="tiles" role="img" aria-label="Round"><span><i>R</i><i>O</i><i>U</i><i>N</i><i>D</i></span></div></div>
+  </div>
+  <div class="eg last"><p>What one word do all four describe?</p><div class="tiles" role="img" aria-label="Boxing"><span><i>B</i><i>O</i><i>X</i><i>I</i><i>N</i><i>G</i></span></div><p>Boxing has all four.</p></div>
+  <p class="daily">A new puzzle arrives every day at midnight.</p>
+  <form method="dialog" class="done"><button>Got it</button></form>
+</dialog>
+<dialog id="stats" aria-labelledby="statsTitle">
+  <h2 id="statsTitle">Your stats</h2>
+  <div id="statsBody"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="confirmHint" aria-labelledby="hintTitle">
+  <h2 id="hintTitle">You will lose a life. Proceed?</h2>
+  <form method="dialog"><button id="hintYes" type="button">Yes</button><button class="plain" autofocus>No</button></form>
+</dialog>
+<div id="say" role="status"></div>
+</body>
+</html>
