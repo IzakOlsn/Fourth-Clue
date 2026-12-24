@@ -72,19 +72,18 @@ function finish(result,text){
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  if(result==='won')setTimeout(confetti,450); /* once the tiles have turned over */
 }
-/* Shows a life being lost: a card over the game, and the same dot in the bar at the top */
+/* Losing a life: the lives bar lights up as a pill, and one dot shrinks away */
 function loseLife(){
  const n=left(game()),view=window.visualViewport;
- $('lives').children[n].classList.add('lost');
  $('lost')?.remove();
- const card=document.createElement('div');
- card.id='lost';card.setAttribute('aria-hidden','true');
- card.innerHTML='<div>'+Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===n?'lost':'off'}"></i>`).join('')+'</div><b>−1 life</b>';
- /* Stays in the part of the screen the phone keyboard leaves visible */
- const place=()=>{card.style.top=(view?view.offsetTop+view.height*.4:innerHeight*.4)+'px'};
- place();document.body.append(card);
- view?.addEventListener('resize',place);view?.addEventListener('scroll',place);
- setTimeout(()=>{card.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place)},1500);
+ const pill=document.createElement('div');
+ pill.id='lost';pill.setAttribute('aria-hidden','true');
+ pill.innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===n?'lost':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
+ /* Sits on the lives bar, or at the top of what is visible if the phone keyboard has pushed the bar off screen */
+ const place=()=>{const r=$('lives').getBoundingClientRect();pill.style.top=Math.max(r.top+r.height/2,(view?.offsetTop??0)+26)+'px'};
+ place();document.body.append(pill);
+ view?.addEventListener('resize',place);view?.addEventListener('scroll',place);addEventListener('scroll',place);
+ setTimeout(()=>{pill.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place);removeEventListener('scroll',place)},1800);
 }
 function wrong(k,text){
  const g=game(),id=k+':'+norm(g.draft[k]),repeat=g.bad.includes(id);
