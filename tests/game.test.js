@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -43,16 +43,29 @@ test('wrong guesses and letter counts both cost lives',()=>{
  assert.equal(left(g),LIVES-2);
 });
 test('stats and streaks',()=>{
- const w={end:'won'},l={end:'lost'},open={end:''};
- assert.deepEqual(stats({},1),{played:0,rate:0,streak:0,best:0});
- assert.deepEqual(stats({1:w,2:w,3:l,4:w,5:open},5),{played:4,rate:75,streak:1,best:2});
+ const w={...fresh(),end:'won'},l={...fresh(),end:'lost'},open=fresh();
+ assert.deepEqual(stats({},1),{top:0,average:0,played:0,rate:0,streak:0,best:0});
+ assert.deepEqual(stats({1:w,2:w,3:l,4:w,5:open},5),{top:1000,average:750,played:4,rate:75,streak:1,best:2});
  assert.equal(stats({1:w,2:w},4).streak,0); /* missed day 3 */
  assert.equal(stats({1:w,2:l},2).streak,0);
+});
+test('scoring',()=>{
+ const g=fresh();
+ assert.equal(MAX,1000);
+ assert.equal(worth(g),1000);
+ assert.equal(score(g),0); /* nothing until it is won */
+ g.ok=[1,1,0,0];g.bad.push('0:LOCK');g.end='won';
+ assert.equal(score(g),500+200+100);
+ g.ok=[1,1,1,1];g.hint[0]=1;
+ assert.equal(score(g),500+100); /* a hint costs a life */
+ g.end='lost';
+ assert.equal(score(g),0);
 });
 test('shared results give nothing away',()=>{
  const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';
  const t=shareText(1,g,'https://example.test');
  assert.match(t,/🟦🟨⬜🟦 ✅/);
+ assert.match(t,/750 of 1,000 points/);
  for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!t.includes(s));
 });
 test('sharing opens a text message on phones only',()=>{

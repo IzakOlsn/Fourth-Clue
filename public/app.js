@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,worth,score,points,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
@@ -46,19 +46,24 @@ function clueHTML(c,k,g,flip){
   ${g.hint[k]?`<p class="shape">${shape(answer)}</p>`:''}`
  :tiles(answer,answer).replace('aria-hidden="true"',`role="img" aria-label="${esc(answer)}"`))+'</section>';
 }
-function statsHTML(){
+/* How the score was earned */
+function scoreHTML(g){
+ const n=left(g),u=unanswered(g);
+ return `<p class="score"><b>${points(score(g))}</b> points</p>`+(g.end==='won'?'<dl class="pts">'+[['Winning word',POINTS.win],[lives(n)+' left',n*POINTS.life],[`${u} unanswered ${u===1?'clue':'clues'}`,u*POINTS.clue]].map(([t,p])=>`<div><dt>${t}</dt><dd>+${p}</dd></div>`).join('')+'</dl>':'');
+}
+function statsHTML(all){
  const s=stats(S.games,today());
- return '<dl class="stats">'+[['Played',s.played],['Win %',s.rate],['Streak',s.streak],['Best streak',s.best]].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')+'</dl>';
+ return `<dl class="stats${all?' all':''}">`+[['Played',s.played],['Win %',s.rate],['Streak',s.streak],['Best streak',s.best],...(all?[['Best score',points(s.top)],['Average',points(s.average)]]:[])].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')+'</dl>';
 }
 function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
  if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
-  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2><p>${esc(p.why)}</p>
+  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
-  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess</button></form>
+  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess for ${points(worth(g))} points</button></form>
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
   <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
@@ -146,7 +151,7 @@ $('board').addEventListener('submit',e=>{
  const k=+e.target.dataset.k,p=puzzle(),g=game(),v=g.draft[k];
  if(!norm(v)){$('in'+k).focus();return}
  if(k===4){
-  if(match(v,[p.word,...(p.also||[])]))finish('won',`Correct. ${p.word}. You win with ${lives(left(g))} left.`);
+  if(match(v,[p.word,...(p.also||[])]))finish('won',`Correct. ${p.word}. You win ${points(worth(g))} points with ${lives(left(g))} left.`);
   else wrong(4,p.clues.some(c=>match(v,accepted(c)))?'That’s one of the four words. What do they all describe?':'Not the winning word. Guess again.');
  }else if(match(v,accepted(p.clues[k]))){
   g.ok[k]=1;g.msg[k]='';
@@ -171,7 +176,7 @@ $('board').addEventListener('click',e=>{
 let hintFor=0;
 $('hintYes').onclick=()=>{$('confirmHint').close();useHint(hintFor)};
 $('openHelp').onclick=()=>$('help').showModal();
-$('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML();$('stats').showModal()};
+$('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML(true);$('stats').showModal()};
 /* Tapping outside a dialog closes it */
 for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click',e=>{
  if(e.target!==d)return;const r=d.getBoundingClientRect();

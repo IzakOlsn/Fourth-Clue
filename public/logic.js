@@ -17,6 +17,15 @@ export const fresh=()=>({hint:[0,0,0,0],ok:[0,0,0,0],bad:[],end:'',draft:['','',
 export const left=g=>Math.max(0,LIVES-g.bad.length-g.hint.filter(Boolean).length);
 export const untouched=g=>!g.end&&!g.bad.length&&!g.hint.some(Boolean)&&!g.ok.some(Boolean)&&!g.draft.some(Boolean);
 
+/* Points: solving the winning word, plus bonuses for lives kept and clues never needed. A loss scores 0.
+   worth() is what a correct guess would score right now */
+export const POINTS={win:500,life:100,clue:50};
+export const unanswered=g=>g.ok.filter(x=>!x).length;
+export const worth=g=>POINTS.win+POINTS.life*left(g)+POINTS.clue*unanswered(g);
+export const score=g=>g.end==='won'?worth(g):0;
+export const points=n=>n.toLocaleString('en-US');
+export const MAX=worth(fresh());
+
 /* Day number from the player's own calendar, so a new puzzle arrives at their midnight */
 export const dayNumber=(now,launch)=>Math.max(1,Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(launch[0],launch[1]-1,launch[2]))/864e5)+1);
 
@@ -29,7 +38,8 @@ export function stats(games,today){
  /* Today's puzzle doesn't break the streak until it is lost */
  let streak=0;
  for(let d=games[today]?.end?today:today-1;d>0&&won(d);d--)streak++;
- return {played:done.length,rate:done.length?Math.round(100*wins/done.length):0,streak,best};
+ const scores=done.map(d=>score(games[d]));
+ return {top:Math.max(0,...scores),average:done.length?Math.round(scores.reduce((a,b)=>a+b,0)/done.length):0,played:done.length,rate:done.length?Math.round(100*wins/done.length):0,streak,best};
 }
 
 /* Spoiler-free: blue = solved, yellow = solved with the letter count, white = not solved */
@@ -37,7 +47,7 @@ export function shareText(day,g,url){
  const n=left(g);
  return `Sneaky Linkee No. ${day}\n`+
   g.ok.map((ok,k)=>ok?(g.hint[k]?'🟨':'🟦'):'⬜').join('')+(g.end==='won'?' ✅':' ❌')+'\n'+
-  (g.end==='won'?`${n} of ${LIVES} lives left`:'Didn’t get it')+'\n'+url;
+  (g.end==='won'?`${points(score(g))} of ${points(MAX)} points\n${n} of ${LIVES} lives left`:'Didn’t get it')+'\n'+url;
 }
 
 export const isPhone=userAgent=>/iPhone|iPod|Android/.test(userAgent);
