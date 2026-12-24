@@ -7,6 +7,6 @@ It is a static site with no build step or dependencies. Everything served is in 
 - **Add puzzles:** append to the list in `public/puzzles.js`. One runs per day; after the last, the list starts over.
 - **Run it locally:** `npm run dev`, then open http://localhost:4173
 - **Test:** `npm test`
-- **Publish:** push to `main`. Vercel updates https://playsneakylink.vercel.app automatically.
+- **Publish:** push to `main`. Vercel updates https://sneakylinkee.com automatically.
 
 Progress and stats are kept in each player's browser.
