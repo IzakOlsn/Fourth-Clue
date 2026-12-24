@@ -10,3 +10,5 @@ It is a static site with no build step or dependencies. Everything served is in 
 - **Publish:** push to `main`. Vercel updates https://sneakylinkee.com automatically.
 
 Progress and stats are kept in each player's browser.
+
+Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` tag, which only exists on the live site).
