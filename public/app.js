@@ -96,17 +96,26 @@ function reveal(text){
  })();
 }
 function stopReveal(){clearTimeout(revealing);revealing=0;hidden=[]}
-/* Losing a life: the last link in the chain strains, snaps off and drops down the screen.
-   It plays on a copy of the lives bar, kept at the top of what is visible if the phone keyboard has pushed the bar off screen */
+/* The lives bar sticks to the top of the page. A phone keyboard can push that top edge out of sight,
+   so the bar also follows the part of the page that is actually visible (but not when zoomed in) */
+function keepLivesInView(){
+ const v=window.visualViewport,bar=$('lives');
+ bar.style.transform='';
+ const hiddenBy=v&&v.scale<1.01?v.offsetTop-bar.getBoundingClientRect().top:0;
+ if(hiddenBy>0)bar.style.transform=`translateY(${hiddenBy}px)`;
+ if($('lost'))$('lost').style.top=bar.getBoundingClientRect().top+'px';
+}
+for(const t of [window,window.visualViewport])for(const e of ['scroll','resize'])t?.addEventListener(e,keepLivesInView);
+/* Losing a life: the last link in the chain turns red, snaps off and falls off the bottom of the screen.
+   It plays on a copy laid exactly over the lives bar */
 function loseLife(){
- const n=left(game()),view=window.visualViewport;
+ const n=left(game()),bar=document.createElement('div');
  $('lost')?.remove();
- const bar=document.createElement('div');
  bar.id='lost';bar.className='lives';bar.setAttribute('aria-hidden','true');bar.innerHTML=chain(n,n);
- const place=()=>{const r=$('lives').getBoundingClientRect();bar.style.top=Math.max(r.top,view?.offsetTop??0)+'px'};
- place();document.body.append(bar);
- view?.addEventListener('resize',place);view?.addEventListener('scroll',place);addEventListener('scroll',place);
- setTimeout(()=>{bar.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place);removeEventListener('scroll',place)},1600);
+ document.body.append(bar);keepLivesInView();
+ const v=window.visualViewport,bottom=Math.max(innerHeight,v?v.offsetTop+v.height:0);
+ bar.style.setProperty('--fall',bottom-bar.getBoundingClientRect().top+40+'px');
+ setTimeout(()=>bar.remove(),1800);
 }
 function wrong(k,text){
  const g=game(),id=k+':'+norm(g.draft[k]),repeat=g.bad.includes(id);
