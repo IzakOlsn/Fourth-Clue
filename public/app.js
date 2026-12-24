@@ -52,13 +52,13 @@ function statsHTML(){
 }
 function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
- if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2><p class="ask">What one word do all four describe?</p>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
+ if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
   <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2><p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
- return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2><p class="ask">What one word do all four describe?</p>
-  <form data-k="4">${field(4,'Winning word','Winning word',g,30)}<button>Guess</button></form>
+ return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
+  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess</button></form>
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
   <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
