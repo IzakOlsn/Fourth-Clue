@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,fresh,left,untouched,dayNumber,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
@@ -124,12 +124,12 @@ $('board').addEventListener('submit',e=>{
  if(!norm(v)){$('in'+k).focus();return}
  if(k===4){
   if(match(v,[p.word,...(p.also||[])]))finish('won',`Correct. ${p.word}. You win with ${lives(left(g))} left.`);
-  else wrong(4,p.clues.some(c=>match(v,c.slice(1)))?'That’s one of the four words. What do they all describe?':'Not the final word. Guess again.');
- }else if(match(v,p.clues[k].slice(1))){
+  else wrong(4,p.clues.some(c=>match(v,accepted(c)))?'That’s one of the four words. What do they all describe?':'Not the final word. Guess again.');
+ }else if(match(v,accepted(p.clues[k]))){
   g.ok[k]=1;g.msg[k]='';
   const n=[1,2,3].map(d=>(k+d)%4).find(j=>!g.ok[j]);
   render('in'+(n??4),k);say(`Correct: ${p.clues[k][1]}.`);
- }else wrong(k,'Not that one. Try again.');
+ }else wrong(k,match(v,similar(p.clues[k]))?'Similar meaning, different word.':'Not that one. Try again.');
 });
 $('board').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=game();

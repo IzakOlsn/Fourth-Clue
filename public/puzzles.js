@@ -1,4 +1,5 @@
-/* Each clue is [clue text, answer, ...other accepted answers].
+/* Each clue is [clue text, answer, ...other ways to write that answer].
+   A "~" marks a different word that also fits the clue: it costs a life, and the player is told it's close.
    One puzzle runs per day, in this order, starting on LAUNCH. After the last one the list starts over,
    so keep adding puzzles to the END. Reordering or removing one changes the puzzle on days already played. */
 export const LAUNCH=[2026,12,22]; /* the day puzzle 1 runs: year, month, day */
@@ -10,7 +11,7 @@ export const PUZZLES=[
   ['The position your seat must be in for landing','Upright'],
   ['Your feet push these on a bicycle','Pedals']]},
  {word:'Moon',also:['The moon'],why:'A full moon, the moon landing, the sky’s night light, and it’s supposedly made of cheese.',clues:[
-  ['How you feel after Thanksgiving dinner','Full','Stuffed'],
+  ['How you feel after Thanksgiving dinner','Full','~Stuffed'],
   ['What a photographer tells you to say','Cheese'],
   ['Plug-in glow for a kid who’s afraid of the dark','Night light'],
   ['The flat spot between two flights of stairs','Landing']]},
@@ -18,7 +19,7 @@ export const PUZZLES=[
   ['You need two of them to clap','Hands'],
   ['Where makeup goes','Face'],
   ['The sound that sends firefighters running to the truck','Alarm','Fire alarm'],
-  ['Your mom’s dad','Grandfather','Grandpa','Granddad']]},
+  ['Your mom’s dad','Grandfather','~Grandpa','~Granddad']]},
  {word:'Coffee',why:'Black coffee, coffee beans, ground coffee and a coffee break.',clues:[
   ['The color of a judge’s robe','Black'],
   ['Jack traded his cow for some magic ones','Beans'],
@@ -27,7 +28,7 @@ export const PUZZLES=[
  {word:'Baseball',why:'Pitchers, bats and strikes, all on a diamond.',clues:[
   ['The birthstone for April','Diamond'],
   ['The only mammal that can truly fly','Bat'],
-  ['Lemonade is served from it','Pitcher','Jug'],
+  ['Lemonade is served from it','Pitcher','~Jug'],
   ['All ten bowling pins down in one roll','Strike']]},
  {word:'Pizza',why:'A slice of New York pizza, crust and all, ordered for delivery.',clues:[
   ['A golf shot that curves off into the trees','Slice'],
@@ -43,12 +44,12 @@ export const PUZZLES=[
   ['The orange vegetable said to help you see in the dark','Carrot'],
   ['What naughty kids find in their stockings','Coal'],
   ['A long knitted thing wrapped around your neck','Scarf'],
-  ['Abraham Lincoln’s signature headwear','Top hat','Stovepipe hat','Hat']]},
+  ['Abraham Lincoln’s signature headwear','Top hat','Hat','~Stovepipe hat']]},
  {word:'Corn',why:'Ears of corn, corn stalks, popcorn and corn mazes.',clues:[
   ['An African elephant has the biggest ones on land','Ears'],
   ['To follow someone in secret','Stalk'],
   ['What a Midwesterner calls soda','Pop'],
-  ['A puzzle you can get physically lost in','Maze','Labyrinth']]},
+  ['A puzzle you can get physically lost in','Maze','~Labyrinth']]},
  {word:'Guitar',why:'A guitar has a neck and strings, is played with a pick, and can be electric.',clues:[
   ['A giraffe’s longest feature','Neck'],
   ['What a puppeteer pulls','Strings'],
@@ -110,7 +111,7 @@ export const PUZZLES=[
   ['The extra tire in the back of the car','Spare','Spare tire'],
   ['It carries rainwater off the roof','Gutter']]},
  {word:'Star',why:'A movie star, a rock star, a gold star and a starfish.',clues:[
-  ['You buy popcorn to watch one','Movie','Film'],
+  ['You buy popcorn to watch one','Movie','~Film'],
   ['It beats scissors','Rock'],
   ['The medal for first place','Gold','Gold medal'],
   ['Nemo, for example','Fish','Clownfish','Clown fish']]},
@@ -118,7 +119,7 @@ export const PUZZLES=[
   ['Something very easy is a piece of this','Cake'],
   ['A drummer, a guitarist and a singer, together','Band'],
   ['What bread becomes when it pops up','Toast'],
-  ['Thomas is a famous one with a face on the front','Train','Tank engine']]},
+  ['Thomas is a famous one with a face on the front','Train','~Tank engine']]},
  {word:'Fire',why:'A fire drill, a fire ant, a fire escape and a campfire.',clues:[
   ['The dentist’s noisiest tool','Drill'],
   ['The tiniest uninvited guest at a picnic','Ant'],
@@ -132,8 +133,8 @@ export const PUZZLES=[
  {word:'Rain',why:'A rainbow, a raincoat, a rain check and a rainforest.',clues:[
   ['An archer’s other half, besides the arrow','Bow'],
   ['One layer of paint','Coat'],
-  ['The waiter brings it at the end of the meal','Check','Bill','The bill'],
-  ['Smokey Bear wants to protect it from fire','Forest','Woods']]},
+  ['The waiter brings it at the end of the meal','Check','~Bill'],
+  ['Smokey Bear wants to protect it from fire','Forest','~Woods']]},
  {word:'Chicken',why:'Chicken wings, nuggets, fingers and drumsticks.',clues:[
   ['You can see one from an airplane’s window seat','Wing'],
   ['A lump of gold from a prospector’s pan','Nugget','Gold nugget'],
@@ -166,7 +167,7 @@ export const PUZZLES=[
   ['To hunt illegally','Poach']]},
  {word:'Paper',why:'A paper clip, a paper plane, a newspaper and a paper cut.',clues:[
   ['A short piece of a longer video','Clip'],
-  ['A pilot flies it','Plane','Airplane','Jet'],
+  ['A pilot flies it','Plane','Airplane','~Jet'],
   ['No blank is good blank','News'],
   ['The director yells it to stop filming','Cut']]},
  {word:'Bee',why:'A queen bee, a spelling bee, a bee sting and a honeycomb.',clues:[
@@ -187,11 +188,11 @@ export const PUZZLES=[
  {word:'Candle',why:'A candle is made of wax, and has a flame, a scent and a candlestick.',clues:[
   ['A surfer rubs it on the board','Wax'],
   ['An ex from long ago is an old one','Flame'],
-  ['A bloodhound follows it','Scent','Smell'],
+  ['A bloodhound follows it','Scent','~Smell'],
   ['A dog brings it back from under a tree','Stick']]},
  {word:'Ice',why:'An ice cube, ice cream, dry ice and an ice skate.',clues:[
   ['The shape of a pair of dice','Cube'],
-  ['It lightens a cup of coffee','Cream','Creamer','Milk'],
+  ['It lightens a cup of coffee','Cream','Creamer','~Milk'],
   ['What a towel gets you','Dry'],
   ['What Tony Hawk does for a living','Skate','Skateboard','Skateboarding']]},
  {word:'Ship',also:['Boat'],why:'A ship has a captain, a crew, an anchor and a bridge.',clues:[
@@ -212,6 +213,6 @@ export const PUZZLES=[
  {word:'School',why:'A school bus, a high school, a class period and a school ruler.',clues:[
   ['The wheels on it go round and round','Bus'],
   ['The opposite of low','High'],
-  ['It ends a sentence','Period','Full stop'],
-  ['A king or a queen','Ruler','Monarch']]}
+  ['It ends a sentence','Period','~Full stop'],
+  ['A king or a queen','Ruler','~Monarch']]}
 ];

@@ -8,6 +8,10 @@ export const match=(guess,list)=>{
  return !!g&&list.some(x=>{const a=norm(x);return g===a||g===a+'S'||g+'S'===a});
 };
 
+/* A clue's correct answers, and the different words that only come close (marked "~") */
+export const accepted=clue=>clue.slice(1).filter(x=>x[0]!=='~');
+export const similar=clue=>clue.slice(1).filter(x=>x[0]==='~').map(x=>x.slice(1));
+
 export const fresh=()=>({hint:[0,0,0,0],ok:[0,0,0,0],bad:[],end:'',draft:['','','','',''],msg:['','','','','']});
 /* A wrong guess costs a life, and so does each word and letter count */
 export const left=g=>Math.max(0,LIVES-g.bad.length-g.hint.filter(Boolean).length);

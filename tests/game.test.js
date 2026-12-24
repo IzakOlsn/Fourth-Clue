@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -20,6 +20,16 @@ test('guesses forgive case, articles, spaces and plurals',()=>{
  for(const g of ['keys','KEY',' the keys '])assert.ok(match(g,['Keys']),g);
  assert.ok(match('nightlight',['Night light']));
  for(const g of ['','  ','lock'])assert.ok(!match(g,['Keys']),g);
+});
+test('a different word with a similar meaning is close, not correct',()=>{
+ const full=PUZZLES.find(p=>p.word==='Moon').clues[0];
+ assert.ok(match('full',accepted(full)));
+ assert.ok(!match('stuffed',accepted(full)));
+ assert.ok(match('Stuffed',similar(full)));
+ for(const p of PUZZLES)for(const c of p.clues){
+  assert.ok(accepted(c).includes(c[1]),c[1]);
+  for(const s of similar(c))assert.ok(!match(s,accepted(c)),s);
+ }
 });
 test('the puzzle changes at local midnight',()=>{
  const [y,m,d]=LAUNCH;
