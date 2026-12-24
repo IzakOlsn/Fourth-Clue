@@ -6,6 +6,7 @@ import {confetti} from './confetti.js';
 const KEY='four-to-one-daily';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const SIMILAR='Similar meaning, different word.';
 const lives=n=>n+(n===1?' life':' lives');
 const today=()=>dayNumber(new Date(),LAUNCH);
 
@@ -41,7 +42,7 @@ function clueHTML(c,k,g,flip){
  const box=field(k,'Answer to clue '+(k+1),'Your word',g,g.hint[k]?answer.length:30);
  return `<section class="clue ${g.ok[k]?'ok':''} ${flip===k?'flip':''}" aria-label="Clue ${k+1}"><h2>${esc(c[0])}</h2>`+
  (open?`<form data-k="${k}">${g.hint[k]?`<div class="type"><div id="t${k}">${tiles(answer,g.draft[k])}</div>${box}</div>`:box}<button>Check</button>${g.hint[k]?'':`<button class="hint" type="button" data-hint="${k}" aria-label="Hint for clue ${k+1}, costs a life"${left(g)<2?' disabled':''}>Hint</button>`}</form>
-  ${g.msg[k]?`<p class="msg">${esc(g.msg[k])}</p>`:''}
+  ${g.msg[k]?`<p class="msg${g.msg[k]===SIMILAR?' near':''}">${esc(g.msg[k])}</p>`:''}
   ${g.hint[k]?`<p class="shape">${shape(answer)}</p>`:''}`
  :tiles(answer,answer).replace('aria-hidden="true"',`role="img" aria-label="${esc(answer)}"`))+'</section>';
 }
@@ -150,7 +151,7 @@ $('board').addEventListener('submit',e=>{
   g.ok[k]=1;g.msg[k]='';
   const n=[1,2,3].map(d=>(k+d)%4).find(j=>!g.ok[j]);
   render('in'+(n??4),k);say(`Correct: ${p.clues[k][1]}.`);
- }else wrong(k,match(v,similar(p.clues[k]))?'Similar meaning, different word.':'Not that one. Try again.');
+ }else wrong(k,match(v,similar(p.clues[k]))?SIMILAR:'Not that one. Try again.');
 });
 $('board').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const g=game();
