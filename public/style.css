@@ -74,7 +74,12 @@ input::selection{color:currentColor;background:rgba(129,182,241,.4)}
 @keyframes miss{0%,60%{color:var(--miss)}}
 @keyframes sh{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
 
-#final{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;text-align:center}
+/* The winning word sits in its own panel, with its label on the top edge */
+#final{position:relative;margin-top:20px;padding:16px 12px 12px;border:2px solid var(--hit);border-radius:10px;background:rgba(129,182,241,.18);text-align:center}
+#final .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);margin:0;padding:3px 14px;border-radius:99px;background:var(--hit);color:#17171a;font-size:14px;line-height:20px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#final .ask{margin-bottom:6px;font-size:16px;line-height:1.25;font-weight:700}
+#final input{background:var(--bg)}
+.end{text-align:center}
 #final h2{font-size:18px;line-height:1.25;font-weight:800;margin-bottom:6px}
 #final .tiles{justify-content:center;margin-bottom:10px}
 #final .tiles i{width:46px;height:50px;flex-basis:46px;font-size:clamp(20px,6vw,30px)}
@@ -141,7 +146,9 @@ dialog form button{flex:1;min-height:48px}
  .clue{padding:3px 0}
  .clue h2{font-size:15px;line-height:1.2;margin-bottom:3px}
  .lives{min-height:26px;padding:2px 10px}
- #final{margin-top:4px;padding-top:6px}
+ #final{margin-top:15px;padding:13px 10px 8px}
+ #final .tag{top:-11px;font-size:12px;line-height:16px}
+ #final .ask{font-size:15px;margin-bottom:4px}
  .quit{min-height:32px}
  #help .done{display:none} /* the X closes it, and the whole tutorial fits */
 }

@@ -14,7 +14,7 @@ const valid=d=>d&&d.v===2&&d.games;
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let S=read()||{v:2,games:{}},day=today(),asking=false;
-/* After a loss, the answers still to be shown, in order (4 = final word) */
+/* After a loss, the answers still to be shown, in order (4 = winning word) */
 let hidden=[],revealing=0;
 
 const puzzle=()=>PUZZLES[(day-1)%PUZZLES.length];
@@ -52,19 +52,19 @@ function statsHTML(){
 }
 function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
- if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Final word"><h2>What one word do all four describe?</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
- if(g.end)return `<section id="final" class="${flip===4?'flip':''}" aria-label="Result">${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
+ if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2><p class="ask">What one word do all four describe?</p>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
+ if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
   <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2><p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
- return `<section id="final" aria-label="Final word"><h2>What one word do all four describe?</h2>
-  <form data-k="4">${field(4,'Final word','Final word',g,30)}<button>Guess</button></form>
-  ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}
-  ${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</section>`;
+ return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2><p class="ask">What one word do all four describe?</p>
+  <form data-k="4">${field(4,'Winning word','Winning word',g,30)}<button>Guess</button></form>
+  ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
+  <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
 /* Lives are links in a chain. lost: the link that is breaking off */
 const chain=(n,lost)=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===lost?'off lost':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
-/* focus: the element to focus. flip: the clue whose tiles turn over (4 = final word) */
+/* focus: the element to focus. flip: the clue whose tiles turn over (4 = winning word) */
 function render(focus,flip){
  const p=puzzle(),g=game();
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
@@ -81,7 +81,7 @@ function finish(result,text){
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  setTimeout(confetti,450); /* once the tiles have turned over */
 }
-/* After a loss: shows each missing answer from the top down, then the final word, one a second */
+/* After a loss: shows each missing answer from the top down, then the winning word, one a second */
 const SHOW=1000;
 function reveal(text){
  const p=puzzle(),g=game(),list=[0,1,2,3].filter(k=>!g.ok[k]).concat(4),start=performance.now();
@@ -146,7 +146,7 @@ $('board').addEventListener('submit',e=>{
  if(!norm(v)){$('in'+k).focus();return}
  if(k===4){
   if(match(v,[p.word,...(p.also||[])]))finish('won',`Correct. ${p.word}. You win with ${lives(left(g))} left.`);
-  else wrong(4,p.clues.some(c=>match(v,accepted(c)))?'That’s one of the four words. What do they all describe?':'Not the final word. Guess again.');
+  else wrong(4,p.clues.some(c=>match(v,accepted(c)))?'That’s one of the four words. What do they all describe?':'Not the winning word. Guess again.');
  }else if(match(v,accepted(p.clues[k]))){
   g.ok[k]=1;g.msg[k]='';
   const n=[1,2,3].map(d=>(k+d)%4).find(j=>!g.ok[j]);

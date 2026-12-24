@@ -1,6 +1,6 @@
 # Sneaky Linkee
 
-A daily word puzzle. Four clues each lead to a word, and those four words all describe one final word.
+A daily word puzzle. Four clues each lead to a word, and those four words all describe one winning word.
 
 It is a static site with no build step or dependencies. Everything served is in `public/`.
 
