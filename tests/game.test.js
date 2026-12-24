@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -60,6 +60,15 @@ test('scoring',()=>{
  assert.equal(score(g),500+100); /* a hint costs a life */
  g.end='lost';
  assert.equal(score(g),0);
+});
+test('comparing scores',()=>{
+ const t=(others,beaten,tied)=>compareText({others,beaten,tied});
+ assert.match(t(0,0,0),/first to finish/);
+ assert.equal(t(130,94,3),'You beat 72% of 130 other players.');
+ assert.equal(t(1,1,0),'You beat 100% of 1 other player.');
+ assert.equal(t(500,1,0),'You beat under 1% of 500 other players.');
+ assert.equal(t(9,0,4),'You tied with 4 other players.');
+ assert.equal(t(1,0,0),'One other player scored higher this time.');
 });
 test('shared results give nothing away',()=>{
  const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';

@@ -1,0 +1,84 @@
+/* Scores in Supabase: how a player did against everyone else, and optional accounts.
+   The game works without any of this: if it can't be reached, nothing is shown.
+   The key is meant to be public. What it may do is limited by supabase/schema.sql */
+import {fresh,left,unanswered} from './logic.js';
+
+const PROJECT='https://zfyjgrzeacnhfpigsssa.supabase.co';
+const KEY='sb_publishable_BjXIb_yNGqiMKwGEh09Zcw_UJMcHj4P';
+const STORE='sneaky-linkee-account';
+
+/* The library is only loaded once it is needed, so the game itself opens just as fast */
+let loading;
+const connect=()=>loading??=new Promise((ok,no)=>{
+ const s=document.createElement('script');
+ s.src='/vendor/supabase.js';s.onerror=no;
+ s.onload=()=>ok(window.supabase.createClient(PROJECT,KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:STORE}}));
+ document.head.append(s);
+}).catch(e=>{loading=null;throw e});
+const must=({data,error})=>{if(error)throw error;return data};
+const known=()=>{try{return !!localStorage.getItem(STORE)}catch{return false}};
+const current=async()=>{const sb=await connect();return (await sb.auth.getSession()).data.session?.user||null};
+
+/* The signed-in player, or null for a guest */
+export async function account(){
+ const u=known()?await current():null;
+ return u&&!u.is_anonymous?{email:u.email||''}:null;
+}
+
+/* Only what is needed to show the finished board again; wrong guesses are counted, not kept */
+const row=(day,g)=>({day,won:g.end==='won',lives:left(g),unanswered:unanswered(g),game:{end:g.end,ok:g.ok,hint:g.hint,bad:g.bad.map(()=>'')}});
+async function send(games,days){
+ const rows=days.filter(d=>games[d]?.end&&!(games[d].end==='won'&&!left(games[d]))).map(d=>row(d,games[d]));
+ if(rows.length)must(await (await connect()).from('results').upsert(rows,{onConflict:'player,day',ignoreDuplicates:true}));
+}
+
+/* How this player did on one day. Guests get an id of their own, and send only this game */
+export async function compare(games,day){
+ const sb=await connect();
+ if(!await current())must(await sb.auth.signInAnonymously());
+ await send(games,[day]);
+ return must(await sb.rpc('compare_scores',{puzzle_day:day}))[0]||null;
+}
+
+/* For signed-in players: sends games finished here, and adds games finished on other devices. True if any were added */
+export async function sync(games){
+ if(!await account())return false;
+ const sb=await connect(),saved=must(await sb.from('results').select('day,game')),have=new Set(saved.map(r=>r.day));
+ await send(games,Object.keys(games).map(Number).filter(d=>!have.has(d)));
+ let added=false;
+ for(const r of saved)if(!games[r.day]?.end){games[r.day]={...fresh(),...r.game};added=true}
+ return added;
+}
+
+/* Google sign-in shows up in the game as soon as it is switched on in Supabase */
+let google;
+export const canSignIn=()=>google??=fetch(PROJECT+'/auth/v1/settings',{headers:{apikey:KEY}}).then(r=>r.json()).then(s=>!!s.external?.google).catch(()=>{google=null;return false});
+
+const options=()=>({redirectTo:location.origin+'/game'});
+/* A guest keeps the same id when they sign in, so nobody is counted twice */
+export async function signIn(){
+ const sb=await connect(),u=await current();
+ if(u?.is_anonymous&&!(await sb.auth.linkIdentity({provider:'google',options:options()})).error)return;
+ must(await sb.auth.signInWithOAuth({provider:'google',options:options()}));
+}
+/* Back from Google. True once signed in */
+export async function returned(){
+ const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),get=k=>q.get(k)||h.get(k);
+ const code=q.get('code'),problem=get('error_code')||get('error');
+ if(!code&&!problem)return false;
+ history.replaceState(null,'',location.pathname);
+ const sb=await connect();
+ if(code){must(await sb.auth.exchangeCodeForSession(code));return true}
+ if(problem!=='identity_already_exists')throw Error(problem);
+ /* They already have an account from another device: drop the guest id and sign in to that instead */
+ if((await current())?.is_anonymous)await sb.rpc('delete_my_account');
+ await sb.auth.signOut({scope:'local'});
+ must(await sb.auth.signInWithOAuth({provider:'google',options:options()}));
+ return false;
+}
+export const signOut=async()=>{await (await connect()).auth.signOut({scope:'local'})};
+export async function deleteAccount(){
+ const sb=await connect();
+ must(await sb.rpc('delete_my_account'));
+ await sb.auth.signOut({scope:'local'});
+}

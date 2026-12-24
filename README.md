@@ -14,3 +14,12 @@ It is a static site with no build step or dependencies. Everything served is in 
 Progress and stats are kept in each player's browser.
 
 Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` tag, which only exists on the live site).
+
+## Scores and accounts (Supabase)
+
+- `supabase/schema.sql` is the whole database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor.
+- `public/cloud.js` is the only file that talks to Supabase. If it can't be reached, the game carries on without it.
+- The publishable key in that file is meant to be public. Never put the secret key in this repository.
+- Guests need **Allow anonymous sign-ins** and **Allow manual linking** switched on in Supabase. The Google button appears once the Google provider is on.
+- `public/vendor/supabase.js` is supabase-js 2.121.0 (MIT), copied in so nothing loads from another site.
+- If the scoring changes, change it in both `public/logic.js` and `supabase/schema.sql`.

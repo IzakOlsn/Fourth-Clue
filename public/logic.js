@@ -26,6 +26,15 @@ export const score=g=>g.end==='won'?worth(g):0;
 export const points=n=>n.toLocaleString('en-US');
 export const MAX=worth(fresh());
 
+/* How a score compares with everyone else's on the same puzzle */
+export function compareText({others,beaten,tied}){
+ const players=n=>points(n)+(n===1?' other player':' other players');
+ if(!others)return 'You’re the first to finish this puzzle.';
+ if(beaten)return `You beat ${Math.floor(100*beaten/others)||'under 1'}% of ${players(others)}.`;
+ if(tied)return `You tied with ${players(tied)}.`;
+ return `${players(others).replace(/^1 other/,'One other')} scored higher this time.`;
+}
+
 /* Day number from the player's own calendar, so a new puzzle arrives at their midnight */
 export const dayNumber=(now,launch)=>Math.max(1,Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(launch[0],launch[1]-1,launch[2]))/864e5)+1);
 

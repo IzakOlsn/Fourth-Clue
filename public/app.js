@@ -1,6 +1,7 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,worth,score,points,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
+import * as cloud from './cloud.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
 const KEY='four-to-one-daily';
@@ -59,7 +60,7 @@ function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
  if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
-  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p>${esc(p.why)}</p>
+  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p id="compare">${esc(compared[day]||'')}</p><p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
@@ -78,10 +79,24 @@ function render(focus,flip){
  $('lives').innerHTML=chain(left(g));
  if(focus)$(focus)?.focus();
  save();
+ if(g.end&&!revealing)showComparison();
+}
+/* Asks how this score compares, once per finished puzzle. Shows nothing if it can't be reached */
+const compared={};
+async function showComparison(){
+ const d=day;
+ if(d in compared||S.quiet===d)return;
+ compared[d]='';
+ try{
+  const c=await cloud.compare(S.games,d);
+  if(c)compared[d]=compareText(c);
+  if(d===day&&$('compare'))$('compare').textContent=compared[d];
+ }catch{delete compared[d]}
 }
 function finish(result,text){
  const g=game();g.end=result;asking=false;
  document.activeElement?.blur(); /* puts the phone keyboard away so the result is visible */
+ syncGames();
  if(result==='lost'){reveal(text);return}
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  setTimeout(confetti,450); /* once the tiles have turned over */
@@ -176,7 +191,34 @@ $('board').addEventListener('click',e=>{
 let hintFor=0;
 $('hintYes').onclick=()=>{$('confirmHint').close();useHint(hintFor)};
 $('openHelp').onclick=()=>$('help').showModal();
-$('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML(true);$('stats').showModal()};
+$('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML(true);$('stats').showModal();showAccount()};
+
+/* Accounts: optional, and only there to carry stats to another device */
+async function showAccount(note=''){
+ const box=$('account'),line=t=>`<p>${esc(t)}</p>`;
+ try{
+  const me=await cloud.account();
+  if(me)box.innerHTML=line(note||'Signed in as '+me.email+'. Your stats are saved.')+'<button type="button" data-account="out">Sign out</button><button type="button" data-account="ask">Delete account</button>';
+  else if(await cloud.canSignIn())box.innerHTML=line(note||'Keep your stats if you change phones.')+'<button class="go" type="button" data-account="in">Sign in with Google</button>';
+  else box.innerHTML=note?line(note):'';
+ }catch{box.innerHTML=note?line(note):''}
+}
+async function syncGames(){
+ try{if(await cloud.sync(S.games)){save();if(!revealing&&!document.activeElement?.closest?.('#board'))render();if($('stats').open)$('statsBody').innerHTML=statsHTML(true)}}catch{}
+}
+$('account').onclick=async e=>{
+ const b=e.target.closest('button'),todo=b?.dataset.account;if(!todo)return;
+ if(todo==='ask'){$('account').innerHTML='<p>Delete your account and all your saved scores? This can’t be undone.</p><button type="button" data-account="delete">Yes, delete</button><button type="button" data-account="keep">Keep it</button>';return}
+ if(todo==='keep'){showAccount();return}
+ b.disabled=true;
+ try{
+  if(todo==='in'){await cloud.signIn();return}
+  /* Without this, today's finished game would be sent again under a new guest id */
+  S.quiet=today();save();
+  if(todo==='out'){await cloud.signOut();showAccount('You’re signed out.')}
+  if(todo==='delete'){await cloud.deleteAccount();showAccount('Your account and saved scores are deleted.')}
+ }catch{showAccount('That didn’t work. Please try again.')}
+};
 /* Tapping outside a dialog closes it */
 for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click',e=>{
  if(e.target!==d)return;const r=d.getBoundingClientRect();
@@ -196,5 +238,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 addEventListener('storage',e=>{if(e.key===KEY){const d=read();if(d){S=d;render()}}});
 
 render();
+cloud.returned().then(async back=>{
+ await syncGames();
+ if(back){delete S.quiet;save();$('openStats').click()}
+}).catch(()=>{$('openStats').click();showAccount('Sign-in didn’t work. Please try again.')});
 /* The tutorial opens by itself once, before a player's first game */
 if(!S.seen){S.seen=1;save();$('help').showModal()}
