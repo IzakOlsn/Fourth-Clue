@@ -26,13 +26,12 @@ export const score=g=>g.end==='won'?worth(g):0;
 export const points=n=>n.toLocaleString('en-US');
 export const MAX=worth(fresh());
 
-/* How a score compares with everyone else's on the same puzzle */
+/* Where a score places among everyone who finished the same puzzle, this player included.
+   Players with the same score get the same place. Shows whichever end is nearer, and top if they are level */
 export function compareText({others,beaten,tied}){
- const players=n=>points(n)+(n===1?' other player':' other players');
- if(!others)return 'You’re the first to finish this puzzle.';
- if(beaten)return `You beat ${Math.floor(100*beaten/others)||'under 1'}% of ${players(others)}.`;
- if(tied)return `You tied with ${players(tied)}.`;
- return `${players(others).replace(/^1 other/,'One other')} scored higher this time.`;
+ if(!others)return 'You’re the first to finish today.';
+ const share=n=>Math.ceil(100*n/(others+1)),top=share(others-beaten-tied+1),bottom=share(beaten+tied+1);
+ return `You are in the ${top<=bottom?'top '+top:'bottom '+bottom}% of participants today.`;
 }
 
 /* Day number from the player's own calendar, so a new puzzle arrives at their midnight */

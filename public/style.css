@@ -124,7 +124,7 @@ dialog h2{font-size:22px;font-weight:800}
 #stats .fine{margin:12px 0 0}
 #stats .fine a{color:var(--soft)}
 #stats form{margin-top:12px}
-#final #compare{font-weight:700}
+#final #compare{font-weight:700;text-wrap:balance}
 #final #compare:not(:empty){margin-bottom:8px}
 /* The tutorial */
 #help{padding:16px 20px}

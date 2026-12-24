@@ -62,13 +62,16 @@ test('scoring',()=>{
  assert.equal(score(g),0);
 });
 test('comparing scores',()=>{
- const t=(others,beaten,tied)=>compareText({others,beaten,tied});
+ const t=(others,beaten,tied)=>compareText({others,beaten,tied}),is=(got,end)=>assert.equal(got,`You are in the ${end}% of participants today.`);
  assert.match(t(0,0,0),/first to finish/);
- assert.equal(t(130,94,3),'You beat 72% of 130 other players.');
- assert.equal(t(1,1,0),'You beat 100% of 1 other player.');
- assert.equal(t(500,1,0),'You beat under 1% of 500 other players.');
- assert.equal(t(9,0,4),'You tied with 4 other players.');
- assert.equal(t(1,0,0),'One other player scored higher this time.');
+ is(t(99,99,0),'top 1');is(t(99,72,0),'top 28');is(t(99,20,0),'bottom 21');is(t(99,0,0),'bottom 1');
+ is(t(999,999,0),'top 1');
+ is(t(1,1,0),'top 50');is(t(1,0,0),'bottom 50');is(t(2,1,0),'top 67');
+ is(t(9,0,9),'top 10');      // everyone level
+ is(t(99,0,39),'bottom 40'); // 40 players share last place
+ for(let n=1;n<60;n++)for(let b=0;b<=n;b++)for(let e=0;b+e<=n;e++){
+  const p=+t(n,b,e).match(/(\d+)%/)[1];assert.ok(p>=1&&p<=67,`${n} ${b} ${e}: ${p}`);
+ }
 });
 test('shared results give nothing away',()=>{
  const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';
