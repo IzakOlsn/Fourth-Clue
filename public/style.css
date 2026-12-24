@@ -37,10 +37,11 @@ h1{font-size:clamp(16px,5vw,32px);line-height:1.1;font-weight:800;letter-spacing
 /* The smallest phones have no room for the logo beside the title */
 @media (max-width:359px){#title img{display:none}}
 
-#lives{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;align-items:center;justify-content:center;min-height:30px;padding:4px 10px;font-size:15px;font-weight:600;color:var(--soft)}
-#lives i{width:12px;height:12px;border-radius:50%;background:var(--ink)}
-#lives i.off{background:none;box-shadow:inset 0 0 0 2px var(--line)}
-#lives span{margin-left:4px}
+.lives{background:var(--bg);display:flex;align-items:center;justify-content:center;min-height:30px;padding:4px 10px;font-size:15px;font-weight:600;color:var(--soft)}
+#lives{position:sticky;top:0;z-index:2}
+.lives i{position:relative;width:28px;height:16px;margin-left:-8px;border:3px solid var(--ink);border-radius:8px}
+.lives i.off{border:2px solid var(--line)}
+.lives span{margin-left:9px}
 main{max-width:500px;margin:0 auto;padding:0 calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 /* Keeps a focused answer box clear of the sticky lives bar */
 input,section{scroll-margin-top:66px}
@@ -108,14 +109,22 @@ dialog p{margin-bottom:12px}
 dialog form{margin-top:20px}
 dialog form button{flex:1;min-height:48px}
 
-/* Losing a life: a pill fades in over the lives bar, and the lost dot shrinks to an empty ring */
-#lost{position:fixed;left:50%;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:6px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.2;font-weight:700;white-space:nowrap;pointer-events:none;animation:pill 1.8s both}
-#lost i{position:relative;width:14px;height:14px;border-radius:50%;background:var(--bg)}
-#lost i.off,#lost i.lost{background:none;box-shadow:inset 0 0 0 2px #8a8b93}
-#lost span{margin-left:4px}
-#lost i.lost::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bg);transform:scale(0);animation:shrink .55s .3s cubic-bezier(.4,0,.2,1) backwards}
-@keyframes pill{0%{opacity:0;transform:translate(-50%,-50%) scale(.94);animation-timing-function:cubic-bezier(.2,.8,.2,1)}12%,82%{opacity:1;transform:translate(-50%,-50%);animation-timing-function:ease-in}100%{opacity:0;transform:translate(-50%,-50%)}}
-@keyframes shrink{0%{transform:scale(1)}}
+/* Losing a life: the last link strains, snaps off and falls, while the rest of the chain springs back */
+#lost{position:fixed;left:0;right:0;z-index:3;pointer-events:none}
+#lost i:not(.off){animation:recoil .5s .3s ease-out}
+#lost i.lost::before{content:"";position:absolute;inset:-2px;border:3px solid var(--ink);border-radius:8px;opacity:0;animation:snap 1.25s linear}
+#lost span{animation:count .4s .3s ease-out}
+@keyframes snap{
+ 0%{opacity:1;transform:none}
+ 8%{opacity:1;transform:translateX(2px) rotate(-5deg)}
+ 16%{opacity:1;transform:translateX(3px) rotate(5deg)}
+ 24%{opacity:1;transform:translateX(4px) rotate(0);animation-timing-function:cubic-bezier(.2,.7,.5,1)}
+ 40%{opacity:1;transform:translate(3px,-10px) rotate(-35deg) scale(1.3);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+ 80%{opacity:1}
+ 100%{opacity:0;transform:translate(-24px,300px) rotate(-230deg) scale(1.3)}
+}
+@keyframes recoil{25%{transform:translateX(-5px)}60%{transform:translateX(2px)}}
+@keyframes count{40%{transform:scale(1.12);color:var(--ink)}}
 
 /* Short phones, such as the iPhone SE */
 @media (max-height:620px){
@@ -123,7 +132,7 @@ dialog form button{flex:1;min-height:48px}
  #board form button{min-height:40px}
  .clue{padding:3px 0}
  .clue h2{font-size:15px;line-height:1.2;margin-bottom:3px}
- #lives{min-height:26px;padding:2px 10px}
+ .lives{min-height:26px;padding:2px 10px}
  #final{margin-top:4px;padding-top:6px}
  .quit{min-height:32px}
  #help .done{display:none} /* the X closes it, and the whole tutorial fits */

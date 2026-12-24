@@ -56,13 +56,15 @@ function finalHTML(p,g,flip){
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}
   ${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</section>`;
 }
+/* Lives are links in a chain. lost: the link that is breaking off */
+const chain=(n,lost)=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===lost?'off lost':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
 /* focus: the element to focus. flip: the clue whose tiles turn over (4 = final word) */
 function render(focus,flip){
  const p=puzzle(),g=game();
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
  /* The date of the puzzle on screen, which stays put if a game runs past midnight */
  $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
- $('lives').innerHTML=Array.from({length:LIVES},(_,n)=>`<i class="${n<left(g)?'':'off'}"></i>`).join('')+`<span>${lives(left(g))} left</span>`;
+ $('lives').innerHTML=chain(left(g));
  if(focus)$(focus)?.focus();
  save();
 }
@@ -72,18 +74,17 @@ function finish(result,text){
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  if(result==='won')setTimeout(confetti,450); /* once the tiles have turned over */
 }
-/* Losing a life: the lives bar lights up as a pill, and one dot shrinks away */
+/* Losing a life: the last link in the chain strains, snaps off and drops down the screen.
+   It plays on a copy of the lives bar, kept at the top of what is visible if the phone keyboard has pushed the bar off screen */
 function loseLife(){
  const n=left(game()),view=window.visualViewport;
  $('lost')?.remove();
- const pill=document.createElement('div');
- pill.id='lost';pill.setAttribute('aria-hidden','true');
- pill.innerHTML=Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===n?'lost':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
- /* Sits on the lives bar, or at the top of what is visible if the phone keyboard has pushed the bar off screen */
- const place=()=>{const r=$('lives').getBoundingClientRect();pill.style.top=Math.max(r.top+r.height/2,(view?.offsetTop??0)+26)+'px'};
- place();document.body.append(pill);
+ const bar=document.createElement('div');
+ bar.id='lost';bar.className='lives';bar.setAttribute('aria-hidden','true');bar.innerHTML=chain(n,n);
+ const place=()=>{const r=$('lives').getBoundingClientRect();bar.style.top=Math.max(r.top,view?.offsetTop??0)+'px'};
+ place();document.body.append(bar);
  view?.addEventListener('resize',place);view?.addEventListener('scroll',place);addEventListener('scroll',place);
- setTimeout(()=>{pill.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place);removeEventListener('scroll',place)},1800);
+ setTimeout(()=>{bar.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place);removeEventListener('scroll',place)},1600);
 }
 function wrong(k,text){
  const g=game(),id=k+':'+norm(g.draft[k]),repeat=g.bad.includes(id);
@@ -99,7 +100,7 @@ function useHint(k){
  const g=game(),a=puzzle().clues[k][1];
  if(g.end||g.ok[k]||g.hint[k]||left(g)<2)return;
  g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);
- render('in'+k);say(shape(a)+`. ${lives(left(g))} left.`);
+ render('in'+k);loseLife();say(shape(a)+`. ${lives(left(g))} left.`);
 }
 function go(d){day=d;asking=false;render();scrollTo(0,0)}
 async function share(b){
