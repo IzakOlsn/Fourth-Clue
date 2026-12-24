@@ -72,13 +72,29 @@ function finish(result,text){
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  if(result==='won')setTimeout(confetti,450); /* once the tiles have turned over */
 }
+/* Shows a life being lost: a card over the game, and the same dot in the bar at the top */
+function loseLife(){
+ const n=left(game()),view=window.visualViewport;
+ $('lives').children[n].classList.add('lost');
+ $('lost')?.remove();
+ const card=document.createElement('div');
+ card.id='lost';card.setAttribute('aria-hidden','true');
+ card.innerHTML='<div>'+Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':i===n?'lost':'off'}"></i>`).join('')+'</div><b>−1 life</b>';
+ /* Stays in the part of the screen the phone keyboard leaves visible */
+ const place=()=>{card.style.top=(view?view.offsetTop+view.height*.4:innerHeight*.4)+'px'};
+ place();document.body.append(card);
+ view?.addEventListener('resize',place);view?.addEventListener('scroll',place);
+ setTimeout(()=>{card.remove();view?.removeEventListener('resize',place);view?.removeEventListener('scroll',place)},1500);
+}
 function wrong(k,text){
- const g=game(),id=k+':'+norm(g.draft[k]);
- if(g.bad.includes(id))text='You already tried that one.'; /* a repeat costs nothing */
+ const g=game(),id=k+':'+norm(g.draft[k]),repeat=g.bad.includes(id);
+ if(repeat)text='You already tried that one.'; /* a repeat costs nothing */
  else g.bad.push(id);
- if(!left(g)){finish('lost','Out of lives. The word was '+puzzle().word);return}
+ if(!left(g)){finish('lost','Out of lives. The word was '+puzzle().word);loseLife();return}
  g.msg[k]=text;render('in'+k);$('in'+k).select();
- $('in'+k).closest('form').classList.add('shake');say(text);
+ $('in'+k).closest('form').classList.add('shake');
+ if(repeat)say(text);
+ else{loseLife();say(`${text} ${lives(left(g))} left.`)}
 }
 function useHint(k){
  const g=game(),a=puzzle().clues[k][1];
