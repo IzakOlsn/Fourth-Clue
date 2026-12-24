@@ -168,6 +168,9 @@ addEventListener('storage',e=>{if(e.key===KEY){const d=read();if(d){S=d;render()
 
 /* The opening page: title, date and Play */
 const showDate=()=>$('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-$('play').onclick=()=>{$('start').hidden=true;$('game').hidden=false;scrollTo(0,0);$('title').focus()};
+$('play').onclick=()=>{$('start').hidden=true;$('game').hidden=false;scrollTo(0,0);$('title').focus();
+ /* The tutorial opens by itself once, before a player's first game */
+ if(!S.seen){S.seen=1;save();$('help').showModal()}
+};
 showDate();
 render();

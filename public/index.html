@@ -50,16 +50,25 @@
 </div>
 
 <dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog" class="x"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></form>
   <h2 id="helpTitle">How to play</h2>
-  <ol>
-    <li>Each of the four clues leads to a word.</li>
-    <li>Those four words all describe one final word. Name it to win.</li>
-    <li>You can guess the final word at any time, even with clues unsolved.</li>
-  </ol>
-  <p>You have three lives. Each wrong guess costs one.</p>
-  <p>Stuck? Tap <b>Hint</b> to see how many words and letters the answer has. <b>Using a hint makes you lose a life.</b></p>
-  <p>A new puzzle arrives every day at midnight.</p>
-  <form method="dialog"><button>Got it</button></form>
+  <p class="lead">Four clues. One final word.</p>
+  <ul>
+    <li>Each clue leads to a word. All four words describe one final word.</li>
+    <li>Guess the final word at any time to win.</li>
+    <li>3 lives. A wrong guess costs one.</li>
+    <li>Tap <b>Hint</b> to see how many words and letters an answer has. <b>Using a hint makes you lose a life.</b></li>
+  </ul>
+  <h3>Example</h3>
+  <div class="eg">
+    <div><p>Where walls meet</p><div class="tiles" role="img" aria-label="Corner"><span><i>C</i><i>O</i><i>R</i><i>N</i><i>E</i><i>R</i></span></div></div>
+    <div><p>Party bowl drink</p><div class="tiles" role="img" aria-label="Punch"><span><i>P</i><i>U</i><i>N</i><i>C</i><i>H</i></span></div></div>
+    <div><p>It warms a hand</p><div class="tiles" role="img" aria-label="Glove"><span><i>G</i><i>L</i><i>O</i><i>V</i><i>E</i></span></div></div>
+    <div><p>Like a circle</p><div class="tiles" role="img" aria-label="Round"><span><i>R</i><i>O</i><i>U</i><i>N</i><i>D</i></span></div></div>
+  </div>
+  <div class="eg last"><p>What one word do all four describe?</p><div class="tiles" role="img" aria-label="Boxing"><span><i>B</i><i>O</i><i>X</i><i>I</i><i>N</i><i>G</i></span></div><p>Boxing has all four.</p></div>
+  <p class="daily">A new puzzle arrives every day at midnight.</p>
+  <form method="dialog" class="done"><button>Got it</button></form>
 </dialog>
 <dialog id="stats" aria-labelledby="statsTitle">
   <h2 id="statsTitle">Your stats</h2>
