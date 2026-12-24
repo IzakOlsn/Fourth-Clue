@@ -1,5 +1,5 @@
 /* A burst of confetti from both bottom corners. It never blocks taps, and removes itself when done. */
-const COLORS=['#3b78dc','#f6c343','#ef5b5b','#3fb27f','#a56be0'];
+const COLORS=['#81b6f1','#f6c343','#ef5b5b','#3fb27f','#a56be0'];
 const SECONDS=3,PIECES=130;
 
 export function confetti(){
