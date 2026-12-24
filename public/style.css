@@ -56,6 +56,7 @@ form .hint,form .plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2
 .tiles i{width:40px;height:44px;flex:0 1 40px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:clamp(15px,4.5vw,22px)}
 .tiles i.full{border-color:var(--soft)}
 .ok .tiles i,#final .tiles i{background:var(--hit);border-color:var(--hit);color:#17171a}
+#final.blank .tiles i{background:none;border-color:var(--line)}
 .flip .tiles i{animation:flip .4s backwards}
 @keyframes flip{0%{transform:scaleY(0)}}
 /* Once the letter count is shown, the tiles are the answer box: the real input lies invisibly on top */

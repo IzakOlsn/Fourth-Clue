@@ -13,6 +13,8 @@ const valid=d=>d&&d.v===2&&d.games;
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let S=read()||{v:2,games:{}},day=today(),asking=false;
+/* After a loss, the answers still to be shown, in order (4 = final word) */
+let hidden=[],revealing=0;
 
 const puzzle=()=>PUZZLES[(day-1)%PUZZLES.length];
 const game=()=>S.games[day]??=fresh();
@@ -24,8 +26,8 @@ function countdown(){
 
 /* Tiles show the word/letter breakdown, and fill in with whatever is typed */
 function tiles(answer,typed){
- const t=letters(typed);let n=0;
- return '<div class="tiles" aria-hidden="true">'+answer.split(' ').map(w=>'<span>'+[...w].map(()=>{const c=t[n]||'',at=n===t.length;return `<i class="${c?'full':at?'at':''}" style="animation-delay:${n++*60}ms">${esc(c)}</i>`}).join('')+'</span>').join('')+'</div>';
+ const t=letters(typed),step=Math.min(60,500/letters(answer).length);let n=0; /* the last tile turns within a second */
+ return '<div class="tiles" aria-hidden="true">'+answer.split(' ').map(w=>'<span>'+[...w].map(()=>{const c=t[n]||'',at=n===t.length;return `<i class="${c?'full':at?'at':''}" style="animation-delay:${Math.round(n++*step)}ms">${esc(c)}</i>`}).join('')+'</span>').join('')+'</div>';
 }
 function shape(answer){
  const w=answer.split(' ').map(x=>x.length);
@@ -35,6 +37,7 @@ const field=(k,label,hint,g,max)=>`<input id="in${k}" aria-label="${label}" plac
 
 function clueHTML(c,k,g,flip){
  const open=!g.ok[k]&&!g.end,answer=c[1];
+ if(g.end&&hidden.includes(k))return `<section class="clue" aria-label="Clue ${k+1}"><h2>${esc(c[0])}</h2>${tiles(answer,'')}</section>`;
  const box=field(k,'Answer to clue '+(k+1),'Your word',g,g.hint[k]?answer.length:30);
  return `<section class="clue ${g.ok[k]?'ok':''} ${flip===k?'flip':''}" aria-label="Clue ${k+1}"><h2>${esc(c[0])}</h2>`+
  (open?`<form data-k="${k}">${g.hint[k]?`<div class="type"><div id="t${k}">${tiles(answer,g.draft[k])}</div>${box}</div>`:box}<button>Check</button>${g.hint[k]?'':`<button class="hint" type="button" data-hint="${k}" aria-label="Hint for clue ${k+1}, costs a life"${left(g)<2?' disabled':''}>Hint</button>`}</form>
@@ -47,6 +50,8 @@ function statsHTML(){
  return '<dl class="stats">'+[['Played',s.played],['Win %',s.rate],['Streak',s.streak],['Best streak',s.best]].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')+'</dl>';
 }
 function finalHTML(p,g,flip){
+ /* While the answers are being shown one by one, the result waits */
+ if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Final word"><h2>What one word do all four describe?</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="${flip===4?'flip':''}" aria-label="Result">${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
   <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2><p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
@@ -71,9 +76,25 @@ function render(focus,flip){
 function finish(result,text){
  const g=game();g.end=result;asking=false;
  document.activeElement?.blur(); /* puts the phone keyboard away so the result is visible */
+ if(result==='lost'){reveal(text);return}
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
- if(result==='won')setTimeout(confetti,450); /* once the tiles have turned over */
+ setTimeout(confetti,450); /* once the tiles have turned over */
 }
+/* After a loss: shows each missing answer from the top down, then the final word, one a second */
+const SHOW=1000;
+function reveal(text){
+ const p=puzzle(),g=game(),list=[0,1,2,3].filter(k=>!g.ok[k]).concat(4),start=performance.now();
+ hidden=[...list];scrollTo(0,0);
+ (function next(){
+  const n=list.length-hidden.length,k=hidden.shift();
+  if(k===undefined){stopReveal();render();say(text);$('final').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  revealing=setTimeout(next,start+(n+1)*SHOW-performance.now());
+  render(null,k);
+  $('board').children[k].scrollIntoView({block:'nearest'});
+  if(k<4)say(p.clues[k][0]+': '+p.clues[k][1]+'.');
+ })();
+}
+function stopReveal(){clearTimeout(revealing);revealing=0;hidden=[]}
 /* Losing a life: the last link in the chain strains, snaps off and drops down the screen.
    It plays on a copy of the lives bar, kept at the top of what is visible if the phone keyboard has pushed the bar off screen */
 function loseLife(){
@@ -102,7 +123,7 @@ function useHint(k){
  g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);
  render('in'+k);loseLife();say(shape(a)+`. ${lives(left(g))} left.`);
 }
-function go(d){day=d;asking=false;render();scrollTo(0,0)}
+function go(d){stopReveal();day=d;asking=false;render();scrollTo(0,0)}
 async function share(b){
  const text=shareText(day,game(),location.origin);
  /* iPhone and Android open a new text message; iPads get their share sheet; computers copy to the clipboard */
