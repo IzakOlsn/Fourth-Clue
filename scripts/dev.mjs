@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {extname,join,normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../public',import.meta.url));
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.xml':'application/xml','.txt':'text/plain'};
 createServer(async(req,res)=>{
  const path=normalize(decodeURIComponent(new URL(req.url,'http://x').pathname));
  const file=join(root,/[\\/]$/.test(path)?path+'index.html':extname(path)?path:path+'.html'); /* /game is game.html, as on Vercel */
