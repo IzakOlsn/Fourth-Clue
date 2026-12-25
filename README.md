@@ -2,7 +2,7 @@
 
 A daily word puzzle. Four clues each lead to a word, and those four words all describe one winning word.
 
-A win scores 500 points, plus 100 for each remaining life and 50 for each unanswered clue (1,000 at most). Time takes points off: one a second for the first 4 minutes, then one every 8 seconds. The clock runs only while the puzzle is on screen. A loss scores 0. The rules are in `public/logic.js`.
+A game starts at 1,000 points. Every second costs 1, and every life lost (a wrong guess or a hint) costs 50. The clock runs only while the puzzle is on screen. A loss scores 0. The rules are in `public/logic.js`.
 
 It is a static site with no build step or dependencies. Everything served is in `public/`.
 
@@ -23,7 +23,7 @@ Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` ta
 
 ## Scores and accounts (Supabase)
 
-- `supabase/schema.sql` is the whole database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor. A database set up before December 25, 2026 needs `supabase/2-time-penalty.sql` as well.
+- `supabase/schema.sql` is the whole database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor. A database set up before December 25, 2026 needs `supabase/2-time-penalty.sql` and then `supabase/3-simple-scoring.sql` as well; one set up later that day needs only the second.
 - `public/cloud.js` is the only file that talks to Supabase. If it can't be reached, the game carries on without it.
 - The publishable key in that file is meant to be public. Never put the secret key in this repository.
 - Guests need **Allow anonymous sign-ins** and **Allow manual linking** switched on in Supabase. The Google button appears once the Google provider is on.

@@ -12,8 +12,7 @@ create table public.results (
   seconds integer not null default 0 check (seconds between 0 and 86400),
   -- The score is worked out here, never taken from the player. Keep in step with public/logic.js
   score integer not null generated always as
-    (case when won then greatest(0, 500 + 100 * lives + 50 * unanswered
-      - least(seconds, 240) - greatest(seconds - 240, 0) / 8) else 0 end) stored,
+    (case when won then greatest(0, 1000 - seconds - 50 * (3 - lives)) else 0 end) stored,
   -- The finished board, so it can be shown on the player's other devices
   game jsonb not null check (jsonb_typeof(game) = 'object' and length(game::text) <= 2000),
   created_at timestamptz not null default now(),

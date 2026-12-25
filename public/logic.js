@@ -17,21 +17,16 @@ export const fresh=()=>({time:0,hint:[0,0,0,0],ok:[0,0,0,0],bad:[],end:'',draft:
 export const left=g=>Math.max(0,LIVES-g.bad.length-g.hint.filter(Boolean).length);
 export const untouched=g=>!g.end&&!g.bad.length&&!g.hint.some(Boolean)&&!g.ok.some(Boolean)&&!g.draft.some(Boolean);
 
-/* Points: solving the winning word, plus bonuses for lives kept and clues never needed, less time taken. A loss scores 0.
-   Keep in step with supabase/schema.sql.
-   worth() is what a correct guess would score right now */
-export const POINTS={win:500,life:100,clue:50};
+/* Points start at 1,000. Every second costs 1, and every life lost costs 50, whether to a wrong guess or a hint.
+   Never below 0, and a loss scores 0. worth() is what a correct guess would score right now.
+   Keep in step with supabase/schema.sql */
+export const MAX=1000,LIFE_COST=50;
 export const unanswered=g=>g.ok.filter(x=>!x).length;
-/* A point a second for the first 4 minutes, then a point every 8 seconds. Never takes a score below 0 */
 export const seconds=g=>Math.min(86400,Math.floor(g.time||0));
-export const late=s=>Math.min(s,240)+Math.floor(Math.max(0,s-240)/8);
-const before=g=>POINTS.win+POINTS.life*left(g)+POINTS.clue*unanswered(g);
-export const penalty=g=>Math.min(before(g),late(seconds(g)));
-export const worth=g=>before(g)-penalty(g);
+export const worth=g=>Math.max(0,MAX-seconds(g)-LIFE_COST*(LIVES-left(g)));
 export const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const score=g=>g.end==='won'?worth(g):0;
 export const points=n=>n.toLocaleString('en-US');
-export const MAX=worth(fresh());
 
 /* Where a score places among everyone who finished the same puzzle, this player included.
    Players with the same score get the same place. Shows whichever end is nearer, and top if they are level */

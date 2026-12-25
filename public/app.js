@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,seconds,penalty,clock,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 import * as cloud from './cloud.js';
 
@@ -49,8 +49,8 @@ function clueHTML(c,k,g,flip){
 }
 /* How the score was earned */
 function scoreHTML(g){
- const n=left(g),u=unanswered(g),lost=penalty(g);
- return `<p class="score"><b>${points(score(g))}</b> points</p>`+(g.end==='won'?'<dl class="pts">'+[['Winning word',POINTS.win],[lives(n)+' left',n*POINTS.life],[`${u} unanswered ${u===1?'clue':'clues'}`,u*POINTS.clue],...(lost?[['Time '+clock(seconds(g)),-lost]]:[])].map(([t,p])=>`<div><dt>${t}</dt><dd>${p<0?'−':'+'}${Math.abs(p)}</dd></div>`).join('')+'</dl>':'');
+ const hints=g.hint.filter(Boolean).length,wrong=g.bad.length,rows=[['Time '+clock(seconds(g)),seconds(g)],[hints===1?'1 hint':hints+' hints',hints*LIFE_COST],[wrong===1?'1 wrong guess':wrong+' wrong guesses',wrong*LIFE_COST]];
+ return `<p class="score"><b>${points(score(g))}</b> points</p>`+(g.end==='won'?`<dl class="pts"><div><dt>Start</dt><dd>${points(MAX)}</dd></div>`+rows.filter(x=>x[1]).map(([t,p])=>`<div><dt>${t}</dt><dd>−${points(p)}</dd></div>`).join('')+'</dl>':'');
 }
 /* Days in a row, for signed-in players only */
 let member=null;
@@ -79,11 +79,11 @@ function finalHTML(p,g,flip){
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
-  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button id="guess">${guessText(g)}</button></form>
+  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess</button></form>
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
   <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
-const guessText=g=>`Guess for ${points(worth(g))} points`;
+const scoreNow=g=>points(g.end?score(g):worth(g))+' points';
 /* Lives are links in a chain */
 const chain=n=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
 /* focus: the element to focus. flip: the clue whose tiles turn over (4 = winning word) */
@@ -92,7 +92,7 @@ function render(focus,flip){
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
  /* The date of the puzzle on screen, which stays put if a game runs past midnight */
  $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
- $('lives').innerHTML=chain(left(g))+`<span id="clock" role="timer" aria-label="Time">${clock(seconds(g))}</span>`;
+ $('lives').innerHTML=chain(left(g))+`<span id="now">${scoreNow(g)}</span>`;
  if(focus)$(focus)?.focus();
  save();
  if(g.end&&!revealing)showComparison();
@@ -143,6 +143,12 @@ function loseLife(){
  for(const side of ['left','top','width','height'])link.style[side]=from[side]+'px';
  link.style.setProperty('--fall',Math.max(innerHeight,document.documentElement.clientHeight)-from.top+40+'px');
  document.body.append(link);setTimeout(()=>link.remove(),1800);
+ /* The points it cost drop off the score */
+ const now=$('now').getBoundingClientRect(),minus=document.createElement('div');
+ $('minus')?.remove();
+ minus.id='minus';minus.textContent='−'+LIFE_COST;minus.setAttribute('aria-hidden','true');
+ minus.style.left=now.left+now.width/2+'px';minus.style.top=now.bottom+'px';
+ document.body.append(minus);setTimeout(()=>minus.remove(),1800);
  $('lives').classList.add('hurt');clearTimeout(settle);settle=setTimeout(()=>$('lives').classList.remove('hurt'),900);
 }
 function wrong(k,text){
@@ -252,8 +258,7 @@ function runClock(){
  const now=performance.now(),gone=Math.min(2,(now-last)/1000),g=game();last=now; /* a phone waking from sleep doesn't count */
  if(g.end||learning||document.hidden)return;
  g.time=(g.time||0)+gone;
- $('clock').textContent=clock(seconds(g));
- if($('guess'))$('guess').textContent=guessText(g);
+ $('now').textContent=scoreNow(g);
  if(++ticks%5===0)save();
 }
 addEventListener('pagehide',()=>{if(!game().end)save()});

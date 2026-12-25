@@ -50,8 +50,8 @@ h1{font-size:clamp(16px,5vw,32px);line-height:1.1;font-weight:800;letter-spacing
 .lives i.off{border:2px solid var(--line)}
 .lives span{margin-left:9px}
 main{max-width:500px;margin:0 auto;padding:0 calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-#clock{min-width:42px;font-variant-numeric:tabular-nums}
-#clock::before{content:'·';margin-right:9px}
+#now{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#now::before{content:'·';margin-right:9px;color:var(--soft)}
 /* Keeps a focused answer box clear of the sticky lives bar */
 input,section{scroll-margin-top:66px}
 .clue{padding:5px 0}
@@ -167,6 +167,8 @@ dialog form button{flex:1;min-height:48px}
 #lost{position:fixed;z-index:3;pointer-events:none;border:3px solid var(--miss);border-radius:8px;opacity:0;animation:strain .35s linear,drop 1.2s .35s,spin 1.2s .35s linear}
 .hurt i:not(.off){animation:recoil .5s .35s ease-out}
 .hurt span{animation:count .4s .35s ease-out}
+#minus{position:fixed;z-index:3;pointer-events:none;padding:1px 8px;border-radius:4px;background:var(--miss);color:var(--bg);font-size:16px;font-weight:800;opacity:0;translate:-50% 0;animation:minus 1.3s .35s ease-out}
+@keyframes minus{0%{opacity:0;translate:-50% -8px}15%,65%{opacity:1;translate:-50% 4px}100%{opacity:0;translate:-50% 30px}}
 @keyframes strain{
  0%{opacity:1;border-color:var(--ink)}
  35%{opacity:1;border-color:var(--miss);transform:translateX(2px) rotate(-5deg)}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,late,penalty,clock,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,clock,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -51,24 +51,16 @@ test('stats and streaks',()=>{
 });
 test('scoring',()=>{
  const g=fresh();
- assert.equal(MAX,1000);
- assert.equal(worth(g),1000);
+ assert.equal(MAX,1000);assert.equal(worth(g),1000);
  assert.equal(score(g),0); /* nothing until it is won */
- g.ok=[1,1,0,0];g.bad.push('0:LOCK');g.end='won';
- assert.equal(score(g),500+200+100);
- g.ok=[1,1,1,1];g.hint[0]=1;
- assert.equal(score(g),500+100); /* a hint costs a life */
- g.end='lost';
- assert.equal(score(g),0);
-});
-test('time costs points',()=>{
- assert.deepEqual([0,1,239,240,247,248,256,300,480].map(late),[0,1,239,240,240,241,242,247,270]);
- const g=fresh();
- g.time=59.9;assert.equal(worth(g),941);
- g.time=600;assert.equal(worth(g),1000-240-45);
- g.ok=[1,1,1,1];g.bad=['a','b'];g.end='won';assert.equal(score(g),600-285);
- g.time=80000;assert.equal(score(g),0);assert.equal(penalty(g),600); /* never below 0 */
- g.time=undefined;assert.equal(score(g),600); /* games from before the clock keep their score */
+ g.time=95.9;assert.equal(worth(g),905);
+ g.ok=[1,1,0,0];assert.equal(worth(g),905); /* solving clues costs nothing but time */
+ g.bad.push('0:LOCK');assert.equal(worth(g),855);
+ g.hint[2]=1;assert.equal(worth(g),805); /* a hint takes a life, and 50 points once */
+ g.end='won';assert.equal(score(g),805);
+ g.time=900;assert.equal(score(g),0);g.time=80000;assert.equal(score(g),0); /* never below 0 */
+ g.time=undefined;assert.equal(score(g),900); /* games from before the clock */
+ g.end='lost';assert.equal(score(g),0);
  assert.deepEqual([0,9,75,3700].map(clock),['0:00','0:09','1:15','61:40']);
 });
 test('days in a row',()=>{
@@ -96,7 +88,7 @@ test('shared results give nothing away',()=>{
  const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';
  const t=shareText(1,g,'https://example.test');
  assert.match(t,/🟦🟨⬜🟦 ✅/);
- assert.match(t,/750 of 1,000 points/);
+ assert.match(t,/950 of 1,000 points/);
  for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!t.includes(s));
 });
 test('sharing opens a text message on phones only',()=>{
