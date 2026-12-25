@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,late,penalty,clock,stats,shareText,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -44,8 +44,8 @@ test('wrong guesses and letter counts both cost lives',()=>{
 });
 test('stats and streaks',()=>{
  const w={...fresh(),end:'won'},l={...fresh(),end:'lost'},open=fresh();
- assert.deepEqual(stats({},1),{top:0,average:0,played:0,rate:0,streak:0,best:0});
- assert.deepEqual(stats({1:w,2:w,3:l,4:w,5:open},5),{top:1000,average:750,played:4,rate:75,streak:1,best:2});
+ assert.deepEqual(stats({},1),{top:0,average:0,played:0,rate:0,streak:0,best:0,days:0,bestDays:0});
+ assert.deepEqual(stats({1:w,2:w,3:l,4:w,5:open},5),{top:1000,average:750,played:4,rate:75,streak:1,best:2,days:4,bestDays:4});
  assert.equal(stats({1:w,2:w},4).streak,0); /* missed day 3 */
  assert.equal(stats({1:w,2:l},2).streak,0);
 });
@@ -60,6 +60,25 @@ test('scoring',()=>{
  assert.equal(score(g),500+100); /* a hint costs a life */
  g.end='lost';
  assert.equal(score(g),0);
+});
+test('time costs points',()=>{
+ assert.deepEqual([0,1,239,240,247,248,256,300,480].map(late),[0,1,239,240,240,241,242,247,270]);
+ const g=fresh();
+ g.time=59.9;assert.equal(worth(g),941);
+ g.time=600;assert.equal(worth(g),1000-240-45);
+ g.ok=[1,1,1,1];g.bad=['a','b'];g.end='won';assert.equal(score(g),600-285);
+ g.time=80000;assert.equal(score(g),0);assert.equal(penalty(g),600); /* never below 0 */
+ g.time=undefined;assert.equal(score(g),600); /* games from before the clock keep their score */
+ assert.deepEqual([0,9,75,3700].map(clock),['0:00','0:09','1:15','61:40']);
+});
+test('days in a row',()=>{
+ const g=(...d)=>Object.fromEntries(d.map(n=>[n,{...fresh(),end:n%2?'won':'lost'}]));
+ const is=(games,today,days,bestDays)=>{const s=stats(games,today);assert.deepEqual([s.days,s.bestDays],[days,bestDays])};
+ is(g(1),1,1,1);is(g(1,2,3),3,3,3);      // losing still counts as playing
+ is(g(1,2,3),4,3,3);                     // today isn't finished yet
+ is({...g(1,2,3),4:fresh()},4,3,3);      // today is started but not finished
+ is(g(1,2,3),5,0,3);                     // missed a day
+ is(g(1,2,3,5),5,1,3);is(g(2),2,1,1);
 });
 test('comparing scores',()=>{
  const t=(others,beaten,tied)=>compareText({others,beaten,tied}),is=(got,end)=>assert.equal(got,`You are in the ${end}% of participants today.`);

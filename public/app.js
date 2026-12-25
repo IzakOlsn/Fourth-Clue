@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,POINTS,unanswered,seconds,penalty,clock,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 import * as cloud from './cloud.js';
 
@@ -49,25 +49,41 @@ function clueHTML(c,k,g,flip){
 }
 /* How the score was earned */
 function scoreHTML(g){
- const n=left(g),u=unanswered(g);
- return `<p class="score"><b>${points(score(g))}</b> points</p>`+(g.end==='won'?'<dl class="pts">'+[['Winning word',POINTS.win],[lives(n)+' left',n*POINTS.life],[`${u} unanswered ${u===1?'clue':'clues'}`,u*POINTS.clue]].map(([t,p])=>`<div><dt>${t}</dt><dd>+${p}</dd></div>`).join('')+'</dl>':'');
+ const n=left(g),u=unanswered(g),lost=penalty(g);
+ return `<p class="score"><b>${points(score(g))}</b> points</p>`+(g.end==='won'?'<dl class="pts">'+[['Winning word',POINTS.win],[lives(n)+' left',n*POINTS.life],[`${u} unanswered ${u===1?'clue':'clues'}`,u*POINTS.clue],...(lost?[['Time '+clock(seconds(g)),-lost]]:[])].map(([t,p])=>`<div><dt>${t}</dt><dd>${p<0?'−':'+'}${Math.abs(p)}</dd></div>`).join('')+'</dl>':'');
+}
+/* Days in a row, for signed-in players only */
+let member=null;
+function daysText(){
+ const n=member?stats(S.games,today()).days:0;
+ return n>1?`🔥 ${n} days in a row`:n?'🔥 Day 1 of your streak':'';
+}
+async function checkMember(){
+ member=await cloud.account();
+ if($('days'))$('days').textContent=daysText();
+ return member;
+}
+function daysHTML(){
+ const s=stats(S.games,today()),done=S.games[today()]?.end;
+ return `<p class="days">${daysText()||'Daily streak'}</p><p>${!s.days?'Finish today’s puzzle to start one.':done?'Come back tomorrow to keep it going.':'Finish today’s puzzle to keep it going.'}${s.bestDays>1?` Your longest is ${s.bestDays} days.`:''}</p>`;
 }
 function statsHTML(all){
  const s=stats(S.games,today());
- return `<dl class="stats${all?' all':''}">`+[['Played',s.played],['Win %',s.rate],['Streak',s.streak],['Best streak',s.best],...(all?[['Best score',points(s.top)],['Average',points(s.average)]]:[])].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')+'</dl>';
+ return `<dl class="stats${all?' all':''}">`+[['Played',s.played],['Win %',s.rate],['Win streak',s.streak],['Best streak',s.best],...(all?[['Best score',points(s.top)],['Average',points(s.average)]]:[])].map(([t,n])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')+'</dl>';
 }
 function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
  if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
-  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p id="compare">${esc(compared[day]||'')}</p><p>${esc(p.why)}</p>
+  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p id="compare">${esc(compared[day]||'')}</p><p id="days">${daysText()}</p><p>${esc(p.why)}</p>
   <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
-  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess for ${points(worth(g))} points</button></form>
+  <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button id="guess">${guessText(g)}</button></form>
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
   <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
+const guessText=g=>`Guess for ${points(worth(g))} points`;
 /* Lives are links in a chain */
 const chain=n=>Array.from({length:LIVES},(_,i)=>`<i class="${i<n?'':'off'}"></i>`).join('')+`<span>${lives(n)} left</span>`;
 /* focus: the element to focus. flip: the clue whose tiles turn over (4 = winning word) */
@@ -76,7 +92,7 @@ function render(focus,flip){
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
  /* The date of the puzzle on screen, which stays put if a game runs past midnight */
  $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
- $('lives').innerHTML=chain(left(g));
+ $('lives').innerHTML=chain(left(g))+`<span id="clock" role="timer" aria-label="Time">${clock(seconds(g))}</span>`;
  if(focus)$(focus)?.focus();
  save();
  if(g.end&&!revealing)showComparison();
@@ -94,7 +110,7 @@ async function showComparison(){
  }catch{delete compared[d]}
 }
 function finish(result,text){
- const g=game();g.end=result;asking=false;
+ const g=game();g.time=seconds(g);g.end=result;asking=false;
  document.activeElement?.blur(); /* puts the phone keyboard away so the result is visible */
  syncGames();
  if(result==='lost'){reveal(text);return}
@@ -197,18 +213,23 @@ $('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML(true);$('stats').
 async function showAccount(note=''){
  const box=$('account'),line=t=>`<p>${esc(t)}</p>`;
  try{
-  const me=await cloud.account();
-  if(me)box.innerHTML=line(note||'Signed in as '+me.email+'. Your stats are saved.')+'<button type="button" data-account="out">Sign out</button><button type="button" data-account="ask">Delete account</button>';
-  else if(await cloud.canSignIn())box.innerHTML=line(note||'Keep your stats if you change phones.')+'<button class="go" type="button" data-account="in">Sign in with Google</button>';
+  const me=await checkMember();
+  $('askDelete').hidden=!me;
+  if(me)box.innerHTML=daysHTML()+line(note||'Signed in as '+me.email+'. Your stats are saved.')+'<button type="button" data-account="out">Sign out</button>';
+  else if(await cloud.canSignIn())box.innerHTML=line(note||'Sign in to track how many days in a row you play, and keep your stats if you change phones.')+'<button class="go" type="button" data-account="in">Sign in with Google</button>';
   else box.innerHTML=note?line(note):'';
  }catch{box.innerHTML=note?line(note):''}
 }
 async function syncGames(){
- try{if(await cloud.sync(S.games)){save();if(!revealing&&!document.activeElement?.closest?.('#board'))render();if($('stats').open)$('statsBody').innerHTML=statsHTML(true)}}catch{}
+ try{await checkMember();if(await cloud.sync(S.games)){save();if(!revealing&&!document.activeElement?.closest?.('#board'))render();if($('stats').open){$('statsBody').innerHTML=statsHTML(true);showAccount()}}}catch{}
 }
+$('askDelete').onclick=()=>{
+ $('askDelete').hidden=true;
+ $('account').innerHTML='<p>Delete your account and all your saved scores? This can’t be undone.</p><button type="button" data-account="delete">Yes, delete</button><button type="button" data-account="keep">Keep it</button>';
+ $('account').querySelector('[data-account=keep]').focus();
+};
 $('account').onclick=async e=>{
  const b=e.target.closest('button'),todo=b?.dataset.account;if(!todo)return;
- if(todo==='ask'){$('account').innerHTML='<p>Delete your account and all your saved scores? This can’t be undone.</p><button type="button" data-account="delete">Yes, delete</button><button type="button" data-account="keep">Keep it</button>';return}
  if(todo==='keep'){showAccount();return}
  b.disabled=true;
  try{
@@ -225,17 +246,32 @@ for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
 });
 
+/* The game clock runs only while the puzzle is on screen. It waits for the first tutorial to be closed */
+let learning=false,last=performance.now(),ticks=0;
+function runClock(){
+ const now=performance.now(),gone=Math.min(2,(now-last)/1000),g=game();last=now; /* a phone waking from sleep doesn't count */
+ if(g.end||learning||document.hidden)return;
+ g.time=(g.time||0)+gone;
+ $('clock').textContent=clock(seconds(g));
+ if($('guess'))$('guess').textContent=guessText(g);
+ if(++ticks%5===0)save();
+}
+addEventListener('pagehide',()=>{if(!game().end)save()});
 /* Run the countdown, and bring in the new puzzle at midnight (never in the middle of a game) */
 let seen=today();
 function tick(){
+ runClock();
  if($('timer'))$('timer').textContent=countdown();
  const t=today();if(t===seen)return;seen=t;
  if(t!==day){if(untouched(game()))go(t);else if(game().end)render()}
 }
 setInterval(tick,1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(!game().end)save();return}
+ last=performance.now();tick();
+});
 /* A second tab follows the first one, so it can't be used for another go */
-addEventListener('storage',e=>{if(e.key===KEY){const d=read();if(d){S=d;render()}}});
+addEventListener('storage',e=>{if(e.key===KEY){const d=read(),same=x=>JSON.stringify(x,(k,v)=>k==='time'?undefined:v);if(d){const changed=same(d)!==same(S);S=d;if(changed)render()}}});
 
 render();
 cloud.returned().then(async back=>{
@@ -243,4 +279,4 @@ cloud.returned().then(async back=>{
  if(back){delete S.quiet;save();$('openStats').click()}
 }).catch(()=>{$('openStats').click();showAccount('Sign-in didn’t work. Please try again.')});
 /* The tutorial opens by itself once, before a player's first game */
-if(!S.seen){S.seen=1;save();$('help').showModal()}
+if(!S.seen){S.seen=1;save();learning=true;$('help').addEventListener('close',()=>{learning=false;last=performance.now()},{once:true});$('help').showModal()}

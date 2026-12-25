@@ -8,9 +8,12 @@ create table public.results (
   won boolean not null,
   lives smallint not null check (lives between 0 and 3),
   unanswered smallint not null check (unanswered between 0 and 4),
+  -- Time on the clock
+  seconds integer not null default 0 check (seconds between 0 and 86400),
   -- The score is worked out here, never taken from the player. Keep in step with public/logic.js
   score integer not null generated always as
-    (case when won then 500 + 100 * lives + 50 * unanswered else 0 end) stored,
+    (case when won then greatest(0, 500 + 100 * lives + 50 * unanswered
+      - least(seconds, 240) - greatest(seconds - 240, 0) / 8) else 0 end) stored,
   -- The finished board, so it can be shown on the player's other devices
   game jsonb not null check (jsonb_typeof(game) = 'object' and length(game::text) <= 2000),
   created_at timestamptz not null default now(),
@@ -23,7 +26,7 @@ create index results_day_score on public.results (day, score);
 alter table public.results enable row level security;
 revoke all on public.results from anon, authenticated;
 grant select on public.results to authenticated;
-grant insert (day, won, lives, unanswered, game) on public.results to authenticated;
+grant insert (day, won, lives, unanswered, seconds, game) on public.results to authenticated;
 
 create policy "read own results" on public.results
   for select to authenticated using (player = (select auth.uid()));

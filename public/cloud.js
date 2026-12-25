@@ -1,7 +1,7 @@
 /* Scores in Supabase: how a player did against everyone else, and optional accounts.
    The game works without any of this: if it can't be reached, nothing is shown.
    The key is meant to be public. What it may do is limited by supabase/schema.sql */
-import {fresh,left,unanswered} from './logic.js';
+import {fresh,left,unanswered,seconds} from './logic.js';
 
 const PROJECT='https://zfyjgrzeacnhfpigsssa.supabase.co';
 const KEY='sb_publishable_BjXIb_yNGqiMKwGEh09Zcw_UJMcHj4P';
@@ -26,7 +26,7 @@ export async function account(){
 }
 
 /* Only what is needed to show the finished board again; wrong guesses are counted, not kept */
-const row=(day,g)=>({day,won:g.end==='won',lives:left(g),unanswered:unanswered(g),game:{end:g.end,ok:g.ok,hint:g.hint,bad:g.bad.map(()=>'')}});
+const row=(day,g)=>({day,won:g.end==='won',lives:left(g),unanswered:unanswered(g),seconds:seconds(g),game:{time:seconds(g),end:g.end,ok:g.ok,hint:g.hint,bad:g.bad.map(()=>'')}});
 async function send(games,days){
  const rows=days.filter(d=>games[d]?.end&&!(games[d].end==='won'&&!left(games[d]))).map(d=>row(d,games[d]));
  if(rows.length)must(await (await connect()).from('results').upsert(rows,{onConflict:'player,day',ignoreDuplicates:true}));
