@@ -15,6 +15,12 @@ Progress and stats are kept in each player's browser.
 
 Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` tag, which only exists on the live site).
 
+## Pages for search engines
+
+- `/puzzles/2026-12-24` shows a finished puzzle's clues and answers. It can't be played, and nothing on the site links to it: only `/sitemap.xml` lists it. `server/past.js` makes both, so new pages appear by themselves once a day is over everywhere in the world.
+- Today's and future puzzles return "Not found". When a puzzle comes round again, its answers are hidden while it is being played.
+- `/daily-word-puzzle` is written for people searching for a daily word game.
+
 ## Scores and accounts (Supabase)
 
 - `supabase/schema.sql` is the whole database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor. A database set up before December 25, 2026 needs `supabase/2-time-penalty.sql` as well.

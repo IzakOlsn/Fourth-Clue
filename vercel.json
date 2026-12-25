@@ -5,6 +5,10 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "cleanUrls": true,
+  "rewrites": [
+    {"source": "/puzzles/:date", "destination": "/api/puzzle?date=:date"},
+    {"source": "/sitemap.xml", "destination": "/api/sitemap"}
+  ],
   "headers": [
     {
       "source": "/(.*)",
