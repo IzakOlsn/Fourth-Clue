@@ -15,6 +15,12 @@ Progress and stats are kept in each player's browser.
 
 Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` tag, which only exists on the live site).
 
+## Sharing
+
+- A shared result links to `/c/4-896` (896 points on puzzle 4) or `/c/4` (stumped by puzzle 4). `server/challenge.js` makes that page, and `server/card.js` draws its preview picture, `/card/896.png`.
+- If the challenge is for today's puzzle, the friend's result says who won and offers to send their score back.
+- In Vercel's Analytics, visits to pages starting with `/c/` are people who tapped a shared link.
+
 ## Pages for search engines
 
 - `/puzzles/2026-12-24` shows a finished puzzle's clues and answers. It can't be played, and nothing on the site links to it: only `/sitemap.xml` lists it. `server/past.js` makes both, so new pages appear by themselves once a day is over everywhere in the world.

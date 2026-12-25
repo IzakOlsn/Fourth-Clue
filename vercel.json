@@ -7,6 +7,8 @@
   "cleanUrls": true,
   "rewrites": [
     {"source": "/puzzles/:date", "destination": "/api/puzzle?date=:date"},
+    {"source": "/c/:code", "destination": "/api/challenge?code=:code"},
+    {"source": "/card/:file", "destination": "/api/card?file=:file"},
     {"source": "/sitemap.xml", "destination": "/api/sitemap"}
   ],
   "headers": [

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,clock,stats,shareText,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,clock,stats,shareText,replyText,versusText,challengeLink,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -85,11 +85,21 @@ test('comparing scores',()=>{
  }
 });
 test('shared results give nothing away',()=>{
- const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';
- const t=shareText(1,g,'https://example.test');
- assert.match(t,/🟦🟨⬜🟦 ✅/);
- assert.match(t,/950 of 1,000 points/);
- for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!t.includes(s));
+ const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';g.time=42;
+ const site='https://example.test',t=shareText(1,g,site);
+ assert.equal(t,'I scored 908 on Sneaky Linkee No. 1 🔗🔗💥\nGot it in 0:42 with 3 of the 4 clues.\nCan you beat me?\nhttps://example.test/c/1-908');
+ const lost={...g,end:'lost'};
+ assert.equal(shareText(1,lost,site),'Sneaky Linkee No. 1 stumped me 😩\nCan you get it?\nhttps://example.test/c/1');
+ for(const text of [t,shareText(1,lost,site),replyText(1,g,900,site),replyText(1,lost,900,site)])
+  for(const s of [PUZZLES[0].word,...PUZZLES[0].clues.map(c=>c[1])])assert.ok(!text.includes(s));
+ assert.equal(challengeLink(4,{...g,time:5000},site),site+'/c/4'); /* a win worth 0 has no score to beat */
+});
+test('answering a challenge',()=>{
+ const g=fresh();g.end='won';g.time=100;const lost={...g,end:'lost'},r=(x,n)=>replyText(4,x,n,'https://s.test');
+ assert.match(r(g,850),/^I beat your 850 .* 900 points/);assert.match(r(g,950),/^You win .* 900 to your 950/);
+ assert.match(r(g,900),/^We tied at 900/);assert.match(r(g,0),/stumped you/);assert.match(r(lost,850),/^You win\./);assert.match(r(lost,0),/stumped me too/);
+ assert.equal(versusText(g,850),'You beat your friend by 50 points!');assert.equal(versusText(g,901),'Your friend beat you by 1 point.');
+ assert.equal(versusText(g,900),'You tied with your friend!');assert.equal(versusText(lost,0),'This one stumped you both.');
 });
 test('sharing opens a text message on phones only',()=>{
  assert.ok(isPhone('Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Version/26.1 Mobile/15E148 Safari/604.1'));

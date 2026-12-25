@@ -55,12 +55,31 @@ export function stats(games,today){
  return {top:Math.max(0,...scores),average:done.length?Math.round(scores.reduce((a,b)=>a+b,0)/done.length):0,played:done.length,rate:done.length?Math.round(100*wins/done.length):0,streak,best,days,bestDays};
 }
 
-/* Spoiler-free: blue = solved, yellow = solved with the letter count, white = not solved */
-export function shareText(day,g,url){
- const n=left(g);
- return `Sneaky Linkee No. ${day}\n`+
-  g.ok.map((ok,k)=>ok?(g.hint[k]?'🟨':'🟦'):'⬜').join('')+(g.end==='won'?' ✅':' ❌')+'\n'+
-  (g.end==='won'?`${points(score(g))} of ${points(MAX)} points\n${n} of ${LIVES} lives left`:'Didn’t get it')+'\n'+url;
+/* A link that dares a friend to beat this result. See server/challenge.js */
+export const challengeLink=(day,g,site)=>`${site}/c/${day}${score(g)?'-'+score(g):''}`;
+const NEEDED=['without solving a single clue','with just 1 of the 4 clues','with 2 of the 4 clues','with 3 of the 4 clues','with all 4 clues'];
+/* Spoiler-free. The link goes last, on its own line, so phones turn it into a picture */
+export function shareText(day,g,site){
+ const link=challengeLink(day,g,site),n=left(g);
+ if(g.end!=='won')return `Sneaky Linkee No. ${day} stumped me 😩\nCan you get it?\n${link}`;
+ return `I scored ${points(score(g))} on Sneaky Linkee No. ${day} ${'🔗'.repeat(n)}${'💥'.repeat(LIVES-n)}\n`+
+  `Got it${seconds(g)?' in '+clock(seconds(g)):''} ${NEEDED[4-unanswered(g)]}.\nCan you beat me?\n${link}`;
+}
+/* The answer to a friend's challenge. theirs: the friend's score, or 0 if they were stumped */
+export function replyText(day,g,theirs,site){
+ const mine=score(g),won=g.end==='won',p=points(mine),t=points(theirs),name='Sneaky Linkee No. '+day;
+ return (!won?(theirs?`You win. ${name} stumped me 😩`:`${name} stumped me too 😩`)
+  :!theirs?`I got the one that stumped you 😎 ${p} points on ${name}`
+  :mine>theirs?`I beat your ${t} 😎 ${p} points on ${name}`
+  :mine===theirs?`We tied at ${p} on ${name} 🤝`
+  :`You win 👏 I got ${p} to your ${t} on ${name}`)+`\nRematch tomorrow?\n${site}`;
+}
+/* The same thing, said to the player */
+export function versusText(g,theirs){
+ const mine=score(g),d=points(Math.abs(mine-theirs))+(Math.abs(mine-theirs)===1?' point':' points');
+ if(g.end!=='won')return theirs?`Your friend wins this one with ${points(theirs)}.`:'This one stumped you both.';
+ if(!theirs)return 'You got the one that stumped your friend!';
+ return mine>theirs?`You beat your friend by ${d}!`:mine===theirs?'You tied with your friend!':`Your friend beat you by ${d}.`;
 }
 
 export const isPhone=userAgent=>/iPhone|iPod|Android/.test(userAgent);

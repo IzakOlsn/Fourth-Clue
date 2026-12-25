@@ -36,7 +36,7 @@ export function pastPage(date,now=Date.now()){
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${about}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">

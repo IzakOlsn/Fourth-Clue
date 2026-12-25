@@ -1,5 +1,5 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,replyText,versusText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 import * as cloud from './cloud.js';
 
@@ -47,6 +47,15 @@ function clueHTML(c,k,g,flip){
   ${g.hint[k]?`<p class="shape">${shape(answer)}</p>`:''}`
  :tiles(answer,answer).replace('aria-hidden="true"',`role="img" aria-label="${esc(answer)}"`))+'</section>';
 }
+/* The score a friend dared this player to beat, saved by challenge.js. 0 means it stumped them; null means no challenge */
+function friend(){
+ try{const f=JSON.parse(localStorage.getItem('sneaky-linkee-friend'));return f?.day===day&&f.score>=0&&f.score<=1000?f.score:null}catch{return null}
+}
+function shareHTML(g){
+ const rival=friend(),button=(what,text,go)=>`<button${go?' class="go"':''} type="button" data-do="${what}">${text}</button>`;
+ return `<div class="share"><p>${rival!==null?'Let them know how you did.':g.end==='won'?`Who do you know that could beat ${points(score(g))}?`:'Know someone who could get this one?'}</p><div class="row">`+
+  (rival!==null?button('reply','Send your score back',1)+button('share','Challenge someone else'):button('share','Challenge a friend',1)+(navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):''))+'</div></div>';
+}
 /* How the score was earned */
 function scoreHTML(g){
  const hints=g.hint.filter(Boolean).length,wrong=g.bad.length,rows=[['Time '+clock(seconds(g)),seconds(g)],[hints===1?'1 hint':hints+' hints',hints*LIFE_COST],[wrong===1?'1 wrong guess':wrong+' wrong guesses',wrong*LIFE_COST]];
@@ -75,8 +84,8 @@ function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
  if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
-  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p id="compare">${esc(compared[day]||'')}</p><p id="days">${daysText()}</p><p>${esc(p.why)}</p>
-  <div class="row">${today()>day?'<button class="go" type="button" data-do="today">Play today’s puzzle</button>':''}<button class="go" type="button" data-do="share">Share result</button></div>
+  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}${friend()===null?'':`<p id="versus">${versusText(g,friend())}</p>`}<p id="compare">${esc(compared[day]||'')}</p><p id="days">${daysText()}</p>${shareHTML(g)}<p>${esc(p.why)}</p>
+  ${today()>day?'<div class="row"><button class="go" type="button" data-do="today">Play today’s puzzle</button></div>':''}
   ${statsHTML()}${today()===day?`<p class="wait">Next puzzle in</p><p id="timer">${countdown()}</p>`:''}</section>`;
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
   <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess</button></form>
@@ -168,14 +177,15 @@ function useHint(k){
  render('in'+k);loseLife();say(shape(a)+`. ${lives(left(g))} left.`);
 }
 function go(d){stopReveal();day=d;asking=false;render();scrollTo(0,0)}
-async function share(b){
- const text=shareText(day,game(),location.origin);
+async function share(b,how){
+ const text=how==='reply'?replyText(day,game(),friend(),location.origin):shareText(day,game(),location.origin);
+ if(how==='more'){try{await navigator.share({text})}catch{}return}
  /* iPhone and Android open a new text message; iPads get their share sheet; computers copy to the clipboard */
  if(isPhone(navigator.userAgent)){const a=document.createElement('a');a.href=textLink(text);a.click();return}
  if(navigator.share&&matchMedia('(pointer:coarse)').matches){
   try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
  }
- try{await navigator.clipboard.writeText(text);b.textContent='Copied';say('Result copied')}catch{b.textContent='Couldn’t copy'}
+ try{await navigator.clipboard.writeText(text);b.textContent='Copied. Now paste it to a friend';say('Copied')}catch{b.textContent='Couldn’t copy'}
 }
 
 $('board').addEventListener('input',e=>{
@@ -207,7 +217,7 @@ $('board').addEventListener('click',e=>{
   case 'stay':asking=false;render('in4');break;
   case 'quit':finish('lost','The word was '+puzzle().word);break;
   case 'today':go(today());break;
-  case 'share':share(b);
+  case 'share':case 'reply':case 'more':share(b,b.dataset.do);
  }
 });
 let hintFor=0;

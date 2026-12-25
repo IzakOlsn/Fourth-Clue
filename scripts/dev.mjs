@@ -4,10 +4,17 @@ import {readFile} from 'node:fs/promises';
 import {extname,join,normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pastPage,sitemap} from '../server/past.js';
+import {GET as challenge} from '../api/challenge.js';
+import {GET as card} from '../api/card.js';
 const root=fileURLToPath(new URL('../public',import.meta.url));
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json','.xml':'application/xml','.txt':'text/plain'};
 createServer(async(req,res)=>{
  const path=normalize(decodeURIComponent(new URL(req.url,'http://x').pathname));
+ const made=req.url.startsWith('/c/')?challenge:req.url.startsWith('/card/')?card:null;
+ if(made){
+  const a=made(new Request('http://x'+req.url));
+  return res.writeHead(a.status,{...Object.fromEntries(a.headers),'cache-control':'no-store'}).end(Buffer.from(await a.arrayBuffer()));
+ }
  const past=req.url.match(/^\/puzzles\/([^/?]+)/);
  if(past||req.url==='/sitemap.xml'){
   const body=past?pastPage(past[1]):sitemap();
