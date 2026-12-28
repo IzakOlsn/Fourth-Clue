@@ -1,7 +1,8 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,replyText,versusText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,inviteText,pastDays,replyText,versusText,isPhone,textLink} from './logic.js';
 import {confetti} from './confetti.js';
 import * as cloud from './cloud.js';
+import {invite,setInvite} from './invite.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
 const KEY='four-to-one-daily';
@@ -15,11 +16,13 @@ const valid=d=>d&&d.v===2&&d.games;
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let S=read()||{v:2,games:{}},day=today(),asking=false;
+/* An unlocked past puzzle is on screen. Those games are kept apart, so they never touch stats, streaks or places */
+let old=false;
 /* After a loss, the answers still to be shown, in order (4 = winning word) */
 let hidden=[],revealing=0;
 
 const puzzle=()=>PUZZLES[(day-1)%PUZZLES.length];
-const game=()=>S.games[day]??=fresh();
+const game=()=>old?(S.past??={})[day]??=fresh():S.games[day]??=fresh();
 const say=t=>{$('say').textContent='';setTimeout(()=>$('say').textContent=t,30)};
 function countdown(){
  const n=new Date(),t=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/1000));
@@ -54,8 +57,52 @@ function friend(){
 function shareHTML(g){
  const rival=friend(),button=(what,text,go)=>`<button${go?' class="go"':''} type="button" data-do="${what}">${text}</button>`;
  return `<div class="share"><p>${rival!==null?'Let them know how you did.':g.end==='won'?`Who do you know that could beat ${points(score(g))}?`:'Know someone who could get this one?'}</p><div class="row">`+
-  (rival!==null?button('reply','Send your score back',1)+button('share','Challenge someone else'):button('share','Challenge a friend',1)+(navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):''))+'</div></div>';
+  (rival!==null?button('reply','Send your score back',1)+button('share','Challenge someone else'):button('share','Challenge a friend',1)+(navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):''))+`</div><div id="unlock">${unlockHTML()}</div></div>`;
 }
+
+/* Inviting a friend: when they finish a game, both players unlock a past puzzle.
+   perks: {code, earned, days} from Supabase, or null until it is known. Nothing about it shows until then */
+let perks=null,both=false;
+const title=d=>new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+d-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const list=()=>pastDays(today(),PUZZLES.length).filter(d=>!S.games[d]?.end);
+const opened=d=>!!(perks?.days.includes(d)||S.past?.[d]);
+const locked=()=>list().filter(d=>!opened(d));
+const spare=()=>perks&&locked().length?Math.max(0,perks.earned-perks.days.length):0;
+function unlockHTML(){
+ const n=spare();
+ if(n)return `<p>${both?'You and your friend each unlocked a past puzzle!':n===1?'Your friend played! You unlocked a past puzzle.':`You have ${n} past puzzles to unlock!`}</p><div class="row"><button class="go" type="button" data-do="past">Pick a puzzle</button></div>`;
+ return perks&&locked().length?'<p class="deal">When a friend you invite finishes a puzzle, you both unlock a past one. <button class="quit" type="button" data-do="past">Past puzzles</button></p>':'';
+}
+function pastHTML(note){
+ const n=spare(),rows=list();
+ return `<p>${esc(note||(n?`You can unlock ${n===1?'1 puzzle':n+' puzzles'}. Pick any one below.`:!rows.length?'You’ve played them all.':'Invite a friend. When they finish a puzzle, you both unlock a past one.'))}</p>`+
+ (n||!locked().length?'':perks?'<div class="row"><button class="go" type="button" data-invite>Invite a friend</button></div>':'<p>Finish today’s puzzle first, then you can invite.</p>')+
+ '<ul class="past">'+rows.map(d=>{
+  const g=S.past?.[d],open=opened(d);
+  return `<li><span><b>No. ${d}</b> ${title(d).split(',')[0]}</span>${open?`<button type="button" data-play="${d}">${g?.end?points(score(g))+' points':g?'Continue':'Play'}</button>`:n?`<button class="go" type="button" data-unlock="${d}">Unlock</button>`:'<span class="lock">Locked</span>'}</li>`;
+ }).join('')+'</ul><p class="fine">Past puzzles don’t count toward your stats or streaks.</p>';
+}
+function showPerks(){
+ if($('unlock'))$('unlock').innerHTML=unlockHTML();
+ $('openPast').hidden=!list().length||!perks&&!S.past;
+ $('openStats').classList.toggle('new',spare()>0);
+ if($('past').open&&!$('past').querySelector(':disabled'))$('pastBody').innerHTML=pastHTML();
+}
+/* Counts a waiting invite once this player has finished a game, then looks up what they have unlocked */
+let checking=null;
+const checkPerks=()=>checking??=(async()=>{
+ try{
+  const i=invite();
+  if(i?.played&&S.games[i.played]?.end&&S.quiet!==i.played){
+   both=await cloud.claim(S.games,i.played,i.code)||both;
+   setInvite(null);
+  }
+  perks=await cloud.unlocks();
+  if(perks)S.code=perks.code;else delete S.code;
+  save();showPerks();
+ }catch{}
+ checking=null;
+})();
 /* How the score was earned */
 function scoreHTML(g){
  const hints=g.hint.filter(Boolean).length,wrong=g.bad.length,rows=[['Time '+clock(seconds(g)),seconds(g)],[hints===1?'1 hint':hints+' hints',hints*LIFE_COST],[wrong===1?'1 wrong guess':wrong+' wrong guesses',wrong*LIFE_COST]];
@@ -83,6 +130,9 @@ function statsHTML(all){
 function finalHTML(p,g,flip){
  /* While the answers are being shown one by one, the result waits */
  if(g.end&&revealing)return `<section id="final" class="${flip===4?'flip':hidden.includes(4)?'blank':''}" aria-label="Winning word"><h2 class="tag">Winning word</h2>${tiles(p.word,hidden.includes(4)?'':p.word)}</section>`;
+ if(g.end&&old)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
+  <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}<p>${esc(p.why)}</p>
+  <div class="row"><button class="go" type="button" data-do="today">${S.games[today()]?.end?'Back to today':'Play today’s puzzle'}</button><button type="button" data-do="past">More past puzzles</button></div></section>`;
  if(g.end)return `<section id="final" class="result ${flip===4?'flip':''}" aria-label="Result"><h2 class="tag">Winning word</h2>${tiles(p.word,p.word).replace('aria-hidden="true"',`role="img" aria-label="${esc(p.word)}"`)}
   <h2>${g.end==='won'?`You got it with ${lives(left(g))} left`:left(g)?'Not this time':'Out of lives'}</h2>${scoreHTML(g)}${friend()===null?'':`<p id="versus">${versusText(g,friend())}</p>`}<p id="compare">${esc(compared[day]||'')}</p><p id="days">${daysText()}</p>${shareHTML(g)}<p>${esc(p.why)}</p>
   ${today()>day?'<div class="row"><button class="go" type="button" data-do="today">Play today’s puzzle</button></div>':''}
@@ -90,7 +140,7 @@ function finalHTML(p,g,flip){
  return `<section id="final" aria-label="Winning word"><h2 class="tag">Winning word</h2>
   <form data-k="4">${field(4,'Winning word','One word to describe all four',g,30)}<button>Guess</button></form>
   ${g.msg[4]?`<p class="msg">${esc(g.msg[4])}</p>`:''}</section>
-  <div class="end">${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
+  <div class="end">${old?'<button class="quit" type="button" data-do="today">Back to today</button>':''}${asking?'<div class="row"><button type="button" data-do="quit">Yes, show the answers</button><button type="button" data-do="stay">Keep playing</button></div>':'<button class="quit" type="button" data-do="ask">Give up</button>'}</div>`;
 }
 const scoreNow=g=>points(g.end?score(g):worth(g))+' points';
 /* Lives are links in a chain */
@@ -100,11 +150,11 @@ function render(focus,flip){
  const p=puzzle(),g=game();
  $('board').innerHTML=p.clues.map((c,k)=>clueHTML(c,k,g,flip)).join('')+finalHTML(p,g,flip);
  /* The date of the puzzle on screen, which stays put if a game runs past midnight */
- $('puzzleDate').textContent=new Date(LAUNCH[0],LAUNCH[1]-1,LAUNCH[2]+day-1).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ $('puzzleDate').textContent=title(day);
  $('lives').innerHTML=chain(left(g))+`<span id="now">${scoreNow(g)}</span>`;
  if(focus)$(focus)?.focus();
  save();
- if(g.end&&!revealing)showComparison();
+ if(g.end&&!revealing&&!old)showComparison();
 }
 /* Asks how this score compares, once per finished puzzle. Shows nothing if it can't be reached */
 const compared={};
@@ -117,11 +167,15 @@ async function showComparison(){
   if(c)compared[d]=compareText(c);
   if(d===day&&$('compare'))$('compare').textContent=compared[d];
  }catch{delete compared[d]}
+ checkPerks();
 }
 function finish(result,text){
  const g=game();g.time=seconds(g);g.end=result;asking=false;
  document.activeElement?.blur(); /* puts the phone keyboard away so the result is visible */
- syncGames();
+ if(!old){
+  const i=invite();if(i&&(!i.played||S.quiet===i.played))setInvite({...i,played:day});
+  syncGames();
+ }
  if(result==='lost'){reveal(text);return}
  render(null,4);say(text);$('final').scrollIntoView({block:'start'});
  setTimeout(confetti,450); /* once the tiles have turned over */
@@ -176,9 +230,12 @@ function useHint(k){
  g.hint[k]=1;g.draft[k]=letters(g.draft[k]).slice(0,a.length);
  render('in'+k);loseLife();say(shape(a)+`. ${lives(left(g))} left.`);
 }
-function go(d){stopReveal();day=d;asking=false;render();scrollTo(0,0)}
+function go(d,past=false){stopReveal();day=d;old=past;asking=false;render();scrollTo(0,0)}
 async function share(b,how){
- const text=how==='reply'?replyText(day,game(),friend(),location.origin):shareText(day,game(),location.origin);
+ const text=how==='reply'?replyText(day,game(),friend(),location.origin):shareText(day,game(),location.origin,S.code);
+ await sendText(b,text,how);
+}
+async function sendText(b,text,how){
  if(how==='more'){try{await navigator.share({text})}catch{}return}
  /* iPhone and Android open a new text message; iPads get their share sheet; computers copy to the clipboard */
  if(isPhone(navigator.userAgent)){const a=document.createElement('a');a.href=textLink(text);a.click();return}
@@ -217,13 +274,33 @@ $('board').addEventListener('click',e=>{
   case 'stay':asking=false;render('in4');break;
   case 'quit':finish('lost','The word was '+puzzle().word);break;
   case 'today':go(today());break;
+  case 'past':openPast();break;
   case 'share':case 'reply':case 'more':share(b,b.dataset.do);
  }
 });
+function openPast(){$('stats').close();$('pastBody').innerHTML=pastHTML();$('past').showModal();$('past').scrollTop=0}
+$('openPast').onclick=openPast;
+$('pastBody').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if('invite' in b.dataset){
+  /* A finished game makes the better message: it dares the friend to beat it */
+  const g=S.games[today()];
+  sendText(b,g?.end?shareText(today(),g,location.origin,S.code):inviteText(location.origin,S.code));return;
+ }
+ const d=+(b.dataset.play||b.dataset.unlock);
+ if(b.dataset.unlock){
+  for(const x of $('pastBody').querySelectorAll('button'))x.disabled=true;
+  let ok=false,note='That puzzle couldn’t be unlocked. Please try again.';
+  try{ok=await cloud.unlockPast(d);if(ok)perks.days.push(d)}catch{}
+  if(!ok){$('pastBody').innerHTML=pastHTML(note);return}
+  both=false;showPerks();
+ }
+ $('past').close();go(d,true);
+};
 let hintFor=0;
 $('hintYes').onclick=()=>{$('confirmHint').close();useHint(hintFor)};
 $('openHelp').onclick=()=>$('help').showModal();
-$('openStats').onclick=()=>{$('statsBody').innerHTML=statsHTML(true);$('stats').showModal();showAccount()};
+$('openStats').onclick=()=>{showPerks();$('statsBody').innerHTML=statsHTML(true);$('stats').showModal();showAccount()};
 
 /* Accounts: optional, and only there to carry stats to another device */
 async function showAccount(note=''){
@@ -251,13 +328,13 @@ $('account').onclick=async e=>{
  try{
   if(todo==='in'){await cloud.signIn();return}
   /* Without this, today's finished game would be sent again under a new guest id */
-  S.quiet=today();save();
+  S.quiet=today();perks=null;delete S.code;save();
   if(todo==='out'){await cloud.signOut();showAccount('You’re signed out.')}
   if(todo==='delete'){await cloud.deleteAccount();showAccount('Your account and saved scores are deleted.')}
  }catch{showAccount('That didn’t work. Please try again.')}
 };
 /* Tapping outside a dialog closes it */
-for(const d of [$('help'),$('stats'),$('confirmHint')])d.addEventListener('click',e=>{
+for(const d of [$('help'),$('stats'),$('past'),$('confirmHint')])d.addEventListener('click',e=>{
  if(e.target!==d)return;const r=d.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
 });
@@ -278,7 +355,7 @@ function tick(){
  runClock();
  if($('timer'))$('timer').textContent=countdown();
  const t=today();if(t===seen)return;seen=t;
- if(t!==day){if(untouched(game()))go(t);else if(game().end)render()}
+ if(t!==day&&!old){if(untouched(game()))go(t);else if(game().end)render()}
 }
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{
@@ -292,6 +369,7 @@ render();
 cloud.returned().then(async back=>{
  await syncGames();
  if(back){delete S.quiet;save();$('openStats').click()}
+ checkPerks();
 }).catch(()=>{$('openStats').click();showAccount('Sign-in didn’t work. Please try again.')});
 /* The tutorial opens by itself once, before a player's first game */
 if(!S.seen){S.seen=1;save();learning=true;$('help').addEventListener('close',()=>{learning=false;last=performance.now()},{once:true});$('help').showModal()}

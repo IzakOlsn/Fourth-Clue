@@ -1,4 +1,6 @@
 /* Where a shared result leads: /c/4-896 is "896 points on puzzle 4", /c/4 is "puzzle 4 stumped me".
+   A link may also carry the sender's invite code (?f=…), which only public/challenge.js reads. There is no og:url,
+   because some apps would open that instead and lose the code.
    The page and its preview dare the friend to do better. It holds nothing but those two numbers */
 import {SITE} from './past.js';
 
@@ -20,7 +22,6 @@ export function challengePage(code){
 <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sneaky Linkee">
-<meta property="og:url" content="${SITE}/c/${code}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${about}">
 <meta property="og:image" content="${image}">

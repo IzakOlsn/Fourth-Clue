@@ -68,8 +68,14 @@
 <dialog id="stats" aria-labelledby="statsTitle">
   <h2 id="statsTitle">Your stats</h2>
   <div id="statsBody"></div>
+  <div class="row"><button id="openPast" type="button" hidden>Past puzzles</button></div>
   <div id="account"></div>
   <p class="fine"><a href="/privacy">Privacy</a> <button id="askDelete" type="button" hidden>Delete account</button></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="past" aria-labelledby="pastTitle">
+  <h2 id="pastTitle">Past puzzles</h2>
+  <div id="pastBody"></div>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <dialog id="confirmHint" aria-labelledby="hintTitle">

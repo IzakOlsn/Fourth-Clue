@@ -27,18 +27,35 @@ export async function account(){
 
 /* Only what is needed to show the finished board again; wrong guesses are counted, not kept */
 const row=(day,g)=>({day,won:g.end==='won',lives:left(g),unanswered:unanswered(g),seconds:seconds(g),game:{time:seconds(g),end:g.end,ok:g.ok,hint:g.hint,bad:g.bad.map(()=>'')}});
+/* Guests get an id of their own the first time one is needed. Only one at a time, or a player could end up with two */
+let joining;
+const join=sb=>joining??=(async()=>{if(!await current())must(await sb.auth.signInAnonymously())})().finally(()=>{joining=null});
 async function send(games,days){
  const rows=days.filter(d=>games[d]?.end&&!(games[d].end==='won'&&!left(games[d]))).map(d=>row(d,games[d]));
  if(rows.length)must(await (await connect()).from('results').upsert(rows,{onConflict:'player,day',ignoreDuplicates:true}));
 }
 
-/* How this player did on one day. Guests get an id of their own, and send only this game */
+/* How this player did on one day. Guests send only this game */
 export async function compare(games,day){
  const sb=await connect();
- if(!await current())must(await sb.auth.signInAnonymously());
+ await join(sb);
  await send(games,[day]);
  return must(await sb.rpc('compare_scores',{puzzle_day:day}))[0]||null;
 }
+
+/* Invites and past puzzles: {code, earned, days}, or null for someone who hasn't finished a game yet */
+export async function unlocks(){
+ if(!known()||!await current())return null;
+ return must(await (await connect()).rpc('my_unlocks'))[0]||null;
+}
+/* Tells the friend's invite that this player has finished a game. True if it unlocked a past puzzle for both */
+export async function claim(games,day,code){
+ const sb=await connect();
+ await join(sb);
+ await send(games,[day]);
+ return must(await sb.rpc('claim_invite',{invite:code}));
+}
+export const unlockPast=async day=>must(await (await connect()).rpc('unlock_past',{puzzle_day:day}));
 
 /* For signed-in players: sends games finished here, and adds games finished on other devices. True if any were added */
 export async function sync(games){

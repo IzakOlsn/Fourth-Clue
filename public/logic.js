@@ -59,15 +59,19 @@ export function stats(games,today){
 }
 
 /* A link that dares a friend to beat this result. See server/challenge.js */
-export const challengeLink=(day,g,site)=>`${site}/c/${day}${score(g)?'-'+score(g):''}`;
+export const challengeLink=(day,g,site,code)=>`${site}/c/${day}${score(g)?'-'+score(g):''}${code?'?f='+code:''}`;
 const NEEDED=['without solving a single clue','with just 1 of the 4 clues','with 2 of the 4 clues','with 3 of the 4 clues','with all 4 clues'];
 /* Spoiler-free. The link goes last, on its own line, so phones turn it into a picture */
-export function shareText(day,g,site){
- const link=challengeLink(day,g,site),n=left(g);
+export function shareText(day,g,site,code){
+ const link=challengeLink(day,g,site,code),n=left(g);
  if(g.end!=='won')return `Sneaky Linkee No. ${day} stumped me 😩\nCan you get it?\n${link}`;
  return `I scored ${points(score(g))} on Sneaky Linkee No. ${day} ${'🔗'.repeat(n)}${'💥'.repeat(LIVES-n)}\n`+
   `Got it${seconds(g)?' in '+clock(seconds(g)):''} ${NEEDED[4-unanswered(g)]}.\nCan you beat me?\n${link}`;
 }
+/* For inviting someone before today's puzzle is finished */
+export const inviteText=(site,code)=>`Play today’s Sneaky Linkee with me 🔗\nFinish it and we both unlock a past puzzle.\n${site}/?f=${code}`;
+/* Past puzzles that can be unlocked, newest first. Only the first time each one ran, and never one that is back today */
+export const pastDays=(today,count)=>Array.from({length:Math.max(0,Math.min(today-1,count))},(_,i)=>Math.min(today-1,count)-i).filter(d=>(today-d)%count);
 /* The answer to a friend's challenge. theirs: the friend's score, or 0 if they were stumped */
 export function replyText(day,g,theirs,site){
  const mine=score(g),won=g.end==='won',p=points(mine),t=points(theirs),name='Sneaky Linkee No. '+day;

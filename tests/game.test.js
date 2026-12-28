@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,ordinal,clock,stats,shareText,replyText,versusText,challengeLink,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,ordinal,clock,stats,shareText,inviteText,pastDays,replyText,versusText,challengeLink,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -112,4 +112,17 @@ test('sharing opens a text message on phones only',()=>{
  assert.ok(link.startsWith('sms:?&body='));
  assert.ok(!/[\n &]/.test(link.slice('sms:?&body='.length)));
  assert.equal(decodeURIComponent(link.split('body=')[1]),message);
+});
+test('invite codes travel in shared links',()=>{
+ const g=fresh();g.end='won';g.time=100;
+ assert.ok(shareText(4,g,'https://s.test','abcdef0123').endsWith('\nhttps://s.test/c/4-900?f=abcdef0123'));
+ assert.ok(shareText(4,{...g,end:'lost'},'https://s.test','abcdef0123').endsWith('\nhttps://s.test/c/4?f=abcdef0123'));
+ assert.ok(shareText(4,g,'https://s.test').endsWith('/c/4-900'));
+ assert.ok(inviteText('https://s.test','abcdef0123').endsWith('\nhttps://s.test/?f=abcdef0123'));
+});
+test('past puzzles never include today’s',()=>{
+ assert.deepEqual(pastDays(1,42),[]);
+ assert.deepEqual(pastDays(4,42),[3,2,1]);
+ assert.equal(pastDays(43,42).length,41);assert.ok(!pastDays(43,42).includes(1)); /* No. 1 is back on day 43 */
+ assert.equal(pastDays(100,42).length,41);assert.ok(!pastDays(100,42).includes(16));
 });

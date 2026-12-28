@@ -21,6 +21,13 @@ Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` ta
 - If the challenge is for today's puzzle, the friend's result says who won and offers to send their score back.
 - In Vercel's Analytics, visits to pages starting with `/c/` are people who tapped a shared link.
 
+## Inviting friends
+
+- Shared links also carry the sender's random invite code (`?f=…`). Once the friend finishes a daily puzzle, win or lose, both players unlock one past puzzle of their choice. Each pair of players counts once.
+- `supabase/4-invites.sql` holds the codes, pairs and unlocked puzzles, and does all the counting. Until it is run, the game shows nothing about past puzzles.
+- Past games are kept apart in the browser (`S.past`), so they never affect stats, streaks or places.
+- Every puzzle is still in the public `public/puzzles.js`, so this is a light lock. Move past puzzles out of it before charging for them.
+
 ## Pages for search engines
 
 - `/puzzles/2026-12-24` shows a finished puzzle's clues and answers. It can't be played, and nothing on the site links to it: only `/sitemap.xml` lists it. `server/past.js` makes both, so new pages appear by themselves once a day is over everywhere in the world.
@@ -29,7 +36,7 @@ Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` ta
 
 ## Scores and accounts (Supabase)
 
-- `supabase/schema.sql` is the whole database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor. A database set up before December 25, 2026 needs `supabase/2-time-penalty.sql` and then `supabase/3-simple-scoring.sql` as well; one set up later that day needs only the second.
+- `supabase/schema.sql` is the core of the database: one table of finished games, its access rules, and two functions. Run it once in the Supabase SQL Editor. A database set up before December 25, 2026 needs `supabase/2-time-penalty.sql` and then `supabase/3-simple-scoring.sql` as well; one set up later that day needs only the second.
 - `public/cloud.js` is the only file that talks to Supabase. If it can't be reached, the game carries on without it.
 - The publishable key in that file is meant to be public. Never put the secret key in this repository.
 - Guests need **Allow anonymous sign-ins** and **Allow manual linking** switched on in Supabase. The Google button appears once the Google provider is on.
