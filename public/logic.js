@@ -28,12 +28,15 @@ export const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const score=g=>g.end==='won'?worth(g):0;
 export const points=n=>n.toLocaleString('en-US');
 
+/* 1st, 2nd, 3rd, 4th, 11th, 21st */
+export const ordinal=n=>points(n)+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 /* Where a score places among everyone who finished the same puzzle, this player included.
-   Players with the same score get the same place. Shows whichever end is nearer, and top if they are level */
+   Players with the same score share a place */
 export function compareText({others,beaten,tied}){
  if(!others)return 'You’re the first to finish today.';
- const share=n=>Math.ceil(100*n/(others+1)),top=share(others-beaten-tied+1),bottom=share(beaten+tied+1);
- return `You are in the ${top<=bottom?'top '+top:'bottom '+bottom}% of participants today.`;
+ const place=others-beaten-tied+1,all=`out of ${points(others+1)} participants today.`;
+ if(place===1)return tied?`You are tied for the top score ${all}`:`You are the top player ${all}`;
+ return `You are ${tied?'tied for':'in'} ${ordinal(place)} place ${all}`;
 }
 
 /* Day number from the player's own calendar, so a new puzzle arrives at their midnight */

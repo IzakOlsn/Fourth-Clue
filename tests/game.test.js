@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PUZZLES,LAUNCH} from '../public/puzzles.js';
-import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,clock,stats,shareText,replyText,versusText,challengeLink,isPhone,textLink} from '../public/logic.js';
+import {LIVES,match,accepted,similar,letters,fresh,left,dayNumber,worth,score,MAX,compareText,ordinal,clock,stats,shareText,replyText,versusText,challengeLink,isPhone,textLink} from '../public/logic.js';
 
 test('every puzzle is complete',()=>{
  for(const p of PUZZLES){
@@ -73,16 +73,16 @@ test('days in a row',()=>{
  is(g(1,2,3,5),5,1,3);is(g(2),2,1,1);
 });
 test('comparing scores',()=>{
- const t=(others,beaten,tied)=>compareText({others,beaten,tied}),is=(got,end)=>assert.equal(got,`You are in the ${end}% of participants today.`);
- assert.match(t(0,0,0),/first to finish/);
- is(t(99,99,0),'top 1');is(t(99,72,0),'top 28');is(t(99,20,0),'bottom 21');is(t(99,0,0),'bottom 1');
- is(t(999,999,0),'top 1');
- is(t(1,1,0),'top 50');is(t(1,0,0),'bottom 50');is(t(2,1,0),'top 67');
- is(t(9,0,9),'top 10');      // everyone level
- is(t(99,0,39),'bottom 40'); // 40 players share last place
- for(let n=1;n<60;n++)for(let b=0;b<=n;b++)for(let e=0;b+e<=n;e++){
-  const p=+t(n,b,e).match(/(\d+)%/)[1];assert.ok(p>=1&&p<=67,`${n} ${b} ${e}: ${p}`);
- }
+ const is=(others,beaten,tied,text)=>assert.equal(compareText({others,beaten,tied}),text);
+ is(0,0,0,'You’re the first to finish today.');
+ is(19,19,0,'You are the top player out of 20 participants today.');
+ is(11,2,0,'You are in 10th place out of 12 participants today.');
+ is(11,0,0,'You are in 12th place out of 12 participants today.');
+ is(1,0,0,'You are in 2nd place out of 2 participants today.');
+ is(19,15,4,'You are tied for the top score out of 20 participants today.');
+ is(19,10,2,'You are tied for 8th place out of 20 participants today.');
+ is(1499,479,0,'You are in 1,021st place out of 1,500 participants today.');
+ assert.deepEqual([1,2,3,4,11,12,13,21,22,23,101,111,112].map(ordinal),['1st','2nd','3rd','4th','11th','12th','13th','21st','22nd','23rd','101st','111th','112th']);
 });
 test('shared results give nothing away',()=>{
  const g=fresh();g.ok=[1,1,0,1];g.hint=[0,1,0,0];g.end='won';g.time=42;
