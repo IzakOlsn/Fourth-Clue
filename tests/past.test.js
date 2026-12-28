@@ -21,11 +21,12 @@ test('past pages show the answers but cannot be played',()=>{
  }
 });
 test('answers are hidden while a repeated puzzle is being played',()=>{
- const word=PUZZLES[0].word,has=t=>pastPage('2026-12-22',at(t)).includes('Winning word: '+word);
- assert.ok(has('2027-02-01T09:59:00Z'));
- assert.ok(!has('2027-02-01T10:00:00Z')); /* February 2 begins in the first time zone */
- assert.ok(!has('2027-02-03T11:59:00Z'));
- assert.ok(has('2027-02-03T12:00:00Z'));
+ /* Puzzle 1 comes back once the whole list has run. That day begins at 10:00 UTC the day before, and ends at 12:00 UTC the day after */
+ const back=Date.UTC(2026,11,22+PUZZLES.length),HOUR=36e5,word=PUZZLES[0].word,has=t=>pastPage('2026-12-22',t).includes('Winning word: '+word);
+ assert.ok(has(back-14*HOUR-1));
+ assert.ok(!has(back-14*HOUR));
+ assert.ok(!has(back+36*HOUR-1));
+ assert.ok(has(back+36*HOUR));
 });
 test('the sitemap lists finished puzzles only, each once',()=>{
  const count=t=>sitemap(at(t)).split('/puzzles/').length-1;
