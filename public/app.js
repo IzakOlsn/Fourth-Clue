@@ -56,8 +56,9 @@ function friend(){
 }
 function shareHTML(g){
  const rival=friend(),button=(what,text,go)=>`<button${go?' class="go"':''} type="button" data-do="${what}">${text}</button>`;
- return `<div class="share"><p>${rival!==null?'Let them know how you did.':g.end==='won'?`Who do you know that could beat ${points(score(g))}?`:'Know someone who could get this one?'}</p><div class="row">`+
-  (rival!==null?button('reply','Send your score back',1)+button('share','Challenge someone else'):button('share','Challenge a friend',1)+(navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):''))+`</div><div id="unlock">${unlockHTML()}</div></div>`;
+ return `<div class="share"><p>${rival!==null?'Let them know how you did.':g.end==='won'?`Who do you know that could beat ${points(score(g))}?`:'Know someone who could get this one?'}</p><p id="unlock">${unlockText()}</p><div class="row">`+
+  (rival!==null?button('reply','Send your score back',1):'')+(today()>1?button('past','Unlock past puzzles'):'')+button('share',rival!==null?'Challenge someone else':'Challenge a friend',rival===null)+
+  (rival===null&&navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):'')+'</div></div>';
 }
 
 /* Inviting a friend: when they finish a game, both players unlock a past puzzle.
@@ -68,22 +69,21 @@ const list=()=>pastDays(today(),PUZZLES.length).filter(d=>!S.games[d]?.end);
 const opened=d=>!!(perks?.days.includes(d)||S.past?.[d]);
 const locked=()=>list().filter(d=>!opened(d));
 const spare=()=>perks&&locked().length?Math.max(0,perks.earned-perks.days.length):0;
-function unlockHTML(){
+function unlockText(){
  const n=spare();
- if(n)return `<p>${both?'You and your friend each unlocked a past puzzle!':n===1?'Your friend played! You unlocked a past puzzle.':`You have ${n} past puzzles to unlock!`}</p><div class="row"><button class="go" type="button" data-do="past">Pick a puzzle</button></div>`;
- return perks&&locked().length?'<p class="deal">When a friend you invite finishes a puzzle, you both unlock a past one. <button class="quit" type="button" data-do="past">Past puzzles</button></p>':'';
+ return !n?'':both?'🎁 You and your friend each unlocked a past puzzle!':n===1?'🎁 Your friend played! You unlocked a past puzzle.':`🎁 You have ${n} past puzzles to unlock!`;
 }
 function pastHTML(note){
  const n=spare(),rows=list();
- return `<p>${esc(note||(n?`You can unlock ${n===1?'1 puzzle':n+' puzzles'}. Pick any one below.`:!rows.length?'You’ve played them all.':'Invite a friend. When they finish a puzzle, you both unlock a past one.'))}</p>`+
- (n||!locked().length?'':perks?'<div class="row"><button class="go" type="button" data-invite>Invite a friend</button></div>':'<p>Finish today’s puzzle first, then you can invite.</p>')+
+ return `<p>${esc(note||(n?`You can unlock ${n===1?'1 puzzle':n+' puzzles'}. Pick any one below.`:'When a friend you invite finishes a puzzle, you both unlock a past one.'+(rows.length?'':' You’ve played every past puzzle, so yours will be saved for a day you miss.')))}</p>`+
+ (n?'':perks?'<div class="row"><button class="go" type="button" data-invite>Invite a friend</button></div>':`<p>${S.games[today()]?.end?'Your invites couldn’t be loaded. Please try again in a moment.':'Finish today’s puzzle first, then you can invite.'}</p>`)+
  '<ul class="past">'+rows.map(d=>{
   const g=S.past?.[d],open=opened(d);
   return `<li><span><b>No. ${d}</b> ${title(d).split(',')[0]}</span>${open?`<button type="button" data-play="${d}">${g?.end?points(score(g))+' points':g?'Continue':'Play'}</button>`:n?`<button class="go" type="button" data-unlock="${d}">Unlock</button>`:'<span class="lock">Locked</span>'}</li>`;
  }).join('')+'</ul><p class="fine">Past puzzles don’t count toward your stats or streaks.</p>';
 }
 function showPerks(){
- if($('unlock'))$('unlock').innerHTML=unlockHTML();
+ if($('unlock'))$('unlock').textContent=unlockText();
  $('openPast').hidden=!list().length||!perks&&!S.past;
  $('openStats').classList.toggle('new',spare()>0);
  if($('past').open&&!$('past').querySelector(':disabled'))$('pastBody').innerHTML=pastHTML();
@@ -278,7 +278,7 @@ $('board').addEventListener('click',e=>{
   case 'share':case 'reply':case 'more':share(b,b.dataset.do);
  }
 });
-function openPast(){$('stats').close();$('pastBody').innerHTML=pastHTML();$('past').showModal();$('past').scrollTop=0}
+function openPast(){if(!perks)checkPerks();$('stats').close();$('pastBody').innerHTML=pastHTML();$('past').showModal();$('past').scrollTop=0}
 $('openPast').onclick=openPast;
 $('pastBody').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;

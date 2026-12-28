@@ -142,9 +142,8 @@ dialog h2{font-size:22px;font-weight:800}
 #final #versus{margin-bottom:8px;font-size:19px;font-weight:800;text-wrap:balance}
 #final .share{margin:12px 0 14px;padding:12px 0;border:solid var(--hit);border-width:1px 0}
 #final .share p{margin:0;font-weight:700;text-wrap:balance}
-#final #unlock:not(:empty){margin-top:12px}
-#final .share .deal{font-size:15px;font-weight:500;color:var(--soft)}
-.deal .quit{min-height:0;padding:4px 2px}
+#final #unlock:not(:empty){margin-top:8px}
+#final .share .row{flex-direction:column;max-width:260px;margin:10px auto 0}
 #openStats{position:relative}
 #openStats.new::after{content:'';position:absolute;top:8px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--miss)}
 .past{margin:14px 0;padding:0;list-style:none;border-top:1px solid var(--line)}
