@@ -42,4 +42,5 @@ Visits are counted by Vercel Web Analytics (the `/_vercel/insights/script.js` ta
 - Guests need **Allow anonymous sign-ins** and **Allow manual linking** switched on in Supabase. The Google button appears once the Google provider is on.
 - `public/vendor/supabase.js` is supabase-js 2.121.0 (MIT), copied in so nothing loads from another site.
 - `supabase/5-groups.sql` adds groups: a name, an invite link (`/g/<code>`) and a leaderboard for today, this week and all time. Joining takes an account. The member who has been in a group the longest can remove people. `public/groups.js` runs the page at `/groups`.
+- `public/ads.js` shows a full-screen Google ad after Play, at most once a day and never on a first visit or from a friend’s link. It is off. Once AdSense approves the site, `node scripts/ads-on.mjs` switches it on and updates the security settings and privacy page.
 - If the scoring changes, change it in both `public/logic.js` and `supabase/schema.sql`.

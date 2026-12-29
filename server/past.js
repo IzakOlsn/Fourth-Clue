@@ -70,7 +70,7 @@ ${live?'  <p>This puzzle is being played again right now, so its answers are hid
 }
 
 export function sitemap(now=Date.now()){
- const pages=['/','/game','/daily-word-puzzle'];
+ const pages=['/','/game','/daily-word-puzzle','/word-puzzles'];
  for(let n=finished(now);n>0;n--)pages.push('/puzzles/'+iso(n));
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p=>`  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
