@@ -27,6 +27,7 @@ export function pastPage(date,now=Date.now()){
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1110405544638380">
 <title>${title}</title>
 <meta name="description" content="${about}">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
