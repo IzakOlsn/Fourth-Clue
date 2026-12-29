@@ -20,7 +20,7 @@ createServer(async(req,res)=>{
   const body=past?pastPage(past[1]):sitemap();
   return res.writeHead(body?200:404,{'content-type':past?'text/html':'application/xml','cache-control':'no-store'}).end(body||'Not found');
  }
- const file=join(root,/[\\/]$/.test(path)?path+'index.html':extname(path)?path:path+'.html'); /* /game is game.html, as on Vercel */
+ const file=path.match(/^[\\/]g[\\/]/)?join(root,'groups.html'):join(root,/[\\/]$/.test(path)?path+'index.html':extname(path)?path:path+'.html'); /* /game is game.html, as on Vercel */
  try{const body=await readFile(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(body)}
  catch{res.writeHead(404).end('Not found')}
 }).listen(4173,'127.0.0.1',()=>console.log('http://localhost:4173'));

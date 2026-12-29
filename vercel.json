@@ -8,6 +8,7 @@
   "rewrites": [
     {"source": "/puzzles/:date", "destination": "/api/puzzle?date=:date"},
     {"source": "/c/:code", "destination": "/api/challenge?code=:code"},
+    {"source": "/g/:code", "destination": "/groups"},
     {"source": "/card/:file", "destination": "/api/card?file=:file"},
     {"source": "/sitemap.xml", "destination": "/api/sitemap"}
   ],

@@ -1,8 +1,9 @@
 import {PUZZLES,LAUNCH} from './puzzles.js';
-import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,inviteText,pastDays,replyText,versusText,isPhone,textLink} from './logic.js';
+import {LIVES,letters,norm,match,accepted,similar,fresh,left,untouched,dayNumber,MAX,LIFE_COST,seconds,clock,worth,score,points,compareText,stats,shareText,inviteText,pastDays,replyText,versusText,isPhone} from './logic.js';
 import {confetti} from './confetti.js';
 import * as cloud from './cloud.js';
 import {invite,setInvite} from './invite.js';
+import {sendText} from './send.js';
 
 /* Keeps the game's first name: changing it would erase every player's progress and streaks */
 const KEY='four-to-one-daily';
@@ -58,7 +59,7 @@ function shareHTML(g){
  const rival=friend(),button=(what,text,go)=>`<button${go?' class="go"':''} type="button" data-do="${what}">${text}</button>`;
  return `<div class="share"><p>${rival!==null?'Let them know how you did.':g.end==='won'?`Who do you know that could beat ${points(score(g))}?`:'Know someone who could get this one?'}</p><p id="unlock">${unlockText()}</p><div class="row">`+
   (rival!==null?button('reply','Send your score back',1):'')+(today()>1?button('past','Unlock past puzzles'):'')+button('share',rival!==null?'Challenge someone else':'Challenge a friend',rival===null)+
-  (rival===null&&navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):'')+'</div></div>';
+  (rival===null&&navigator.share&&isPhone(navigator.userAgent)?button('more','More ways to share'):'')+button('groups','Group leaderboards')+'</div></div>';
 }
 
 /* Inviting a friend: when they finish a game, both players unlock a past puzzle.
@@ -235,15 +236,6 @@ async function share(b,how){
  const text=how==='reply'?replyText(day,game(),friend(),location.origin):shareText(day,game(),location.origin,S.code);
  await sendText(b,text,how);
 }
-async function sendText(b,text,how){
- if(how==='more'){try{await navigator.share({text})}catch{}return}
- /* iPhone and Android open a new text message; iPads get their share sheet; computers copy to the clipboard */
- if(isPhone(navigator.userAgent)){const a=document.createElement('a');a.href=textLink(text);a.click();return}
- if(navigator.share&&matchMedia('(pointer:coarse)').matches){
-  try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
- }
- try{await navigator.clipboard.writeText(text);b.textContent='Copied. Now paste it to a friend';say('Copied')}catch{b.textContent='Couldn’t copy'}
-}
 
 $('board').addEventListener('input',e=>{
  const k=+e.target.id.slice(2),g=game();g.draft[k]=e.target.value;
@@ -275,6 +267,7 @@ $('board').addEventListener('click',e=>{
   case 'quit':finish('lost','The word was '+puzzle().word);break;
   case 'today':go(today());break;
   case 'past':openPast();break;
+  case 'groups':location.href='/groups';break;
   case 'share':case 'reply':case 'more':share(b,b.dataset.do);
  }
 });
@@ -365,6 +358,11 @@ document.addEventListener('visibilitychange',()=>{
 /* A second tab follows the first one, so it can't be used for another go */
 addEventListener('storage',e=>{if(e.key===KEY){const d=read(),same=x=>JSON.stringify(x,(k,v)=>k==='time'?undefined:v);if(d){const changed=same(d)!==same(S);S=d;if(changed)render()}}});
 
+/* Signed in from the groups page: finish there */
+let passing=false;
+try{passing=/[?&#](code|error)=/.test(location.href)&&!!localStorage.getItem(cloud.BACK)}catch{}
+if(passing){learning=true;location.replace('/groups'+location.search+location.hash)}
+else{
 render();
 cloud.returned().then(async back=>{
  await syncGames();
@@ -373,3 +371,4 @@ cloud.returned().then(async back=>{
 }).catch(()=>{$('openStats').click();showAccount('Sign-in didn’t work. Please try again.')});
 /* The tutorial opens by itself once, before a player's first game */
 if(!S.seen){S.seen=1;save();learning=true;$('help').addEventListener('close',()=>{learning=false;last=performance.now()},{once:true});$('help').showModal()}
+}

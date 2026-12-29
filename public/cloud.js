@@ -22,7 +22,7 @@ const current=async()=>{const sb=await connect();return (await sb.auth.getSessio
 /* The signed-in player, or null for a guest */
 export async function account(){
  const u=known()?await current():null;
- return u&&!u.is_anonymous?{email:u.email||''}:null;
+ return u&&!u.is_anonymous?{email:u.email||'',name:u.user_metadata?.given_name||u.user_metadata?.full_name?.split(' ')[0]||''}:null;
 }
 
 /* Only what is needed to show the finished board again; wrong guesses are counted, not kept */
@@ -57,6 +57,16 @@ export async function claim(games,day,code){
 }
 export const unlockPast=async day=>must(await (await connect()).rpc('unlock_past',{puzzle_day:day}));
 
+/* Groups, for signed-in players. The rules are in supabase/5-groups.sql */
+const ask=async(what,how)=>must(await (await connect()).rpc(what,how));
+export const groups=()=>ask('my_groups');
+export const groupInfo=async invite=>(await ask('group_info',{invite}))[0]||null;
+export const groupBoard=(which,puzzle_day)=>ask('group_board',{which,puzzle_day});
+export const createGroup=(group_name,my_name,puzzle_day)=>ask('create_group',{group_name,my_name,puzzle_day});
+export const joinGroup=(invite,my_name)=>ask('join_group',{invite,my_name});
+export const leaveGroup=which=>ask('leave_group',{which});
+export const removeMember=which=>ask('remove_member',{which});
+
 /* For signed-in players: sends games finished here, and adds games finished on other devices. True if any were added */
 export async function sync(games){
  if(!await account())return false;
@@ -71,9 +81,12 @@ export async function sync(games){
 let google;
 export const canSignIn=()=>google??=fetch(PROJECT+'/auth/v1/settings',{headers:{apikey:KEY}}).then(r=>r.json()).then(s=>!!s.external?.google).catch(()=>{google=null;return false});
 
+/* Google always comes back to /game. Someone who signed in from the groups page is passed on to it, see app.js */
+export const BACK='sneaky-linkee-back';
 const options=()=>({redirectTo:location.origin+'/game'});
 /* A guest keeps the same id when they sign in, so nobody is counted twice */
-export async function signIn(){
+export async function signIn(toGroups=false){
+ try{toGroups?localStorage.setItem(BACK,'1'):localStorage.removeItem(BACK)}catch{}
  const sb=await connect(),u=await current();
  if(u?.is_anonymous&&!(await sb.auth.linkIdentity({provider:'google',options:options()})).error)return;
  must(await sb.auth.signInWithOAuth({provider:'google',options:options()}));

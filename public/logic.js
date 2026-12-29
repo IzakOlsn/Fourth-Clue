@@ -92,3 +92,10 @@ export function versusText(g,theirs){
 export const isPhone=userAgent=>/iPhone|iPod|Android/.test(userAgent);
 /* "?&" looks odd but is deliberate: iPhones read the message after "&", Android after "?" */
 export const textLink=message=>'sms:?&body='+encodeURIComponent(message);
+
+/* A group's leaderboard. by: 'today', 'week' or 'total'. Equal scores share a place; anyone who hasn't played today goes last, with no place */
+export function standings(members,by){
+ const list=members.map(m=>({...m,points:m[by]})).sort((a,b)=>(b.points??-1)-(a.points??-1)||a.member-b.member);
+ return list.map(m=>({...m,place:m.points===null?null:1+list.filter(x=>x.points>m.points).length}));
+}
+export const groupText=(name,site,code,mine)=>`Join “${name}” on Sneaky Linkee 🔗\nOne word puzzle a day. Let’s see who scores highest.\n${site}/g/${code}${mine?'?f='+mine:''}`;
